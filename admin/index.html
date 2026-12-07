@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Gal Barber — Painel do dono</title>
+    <title>Gal Barber — Administrativo</title>
     <!--
       GAL BARBER — painel do dono (Wilian Gal, @o_galbarber).
       Página do DONO (site separado): PIN e depois Agenda, Pix Recebidos, Clientes,
@@ -265,6 +265,7 @@
       .booking-sub{ font-size:.82rem; }
       .pix-ok{ color:var(--ok); font-weight:700; }
       .pix-pend{ color:var(--danger); font-weight:700; }
+      .wa-link{ color:var(--wa); font-weight:700; text-decoration:none; }
       .pill{ font-size:.75rem; font-weight:800; padding:4px 10px; border-radius:999px; white-space:nowrap; }
       .pill-paid{ background:rgba(127,201,127,.18); color:var(--ok); border:1px solid var(--ok); }
       .pill-pend{ background:rgba(224,101,90,.15); color:var(--danger); border:1px solid var(--danger); }
@@ -349,7 +350,7 @@
           <img class="brand-logo" src="../images/logo.png" alt="Logotipo Gal Barber">
           <div>
             <div class="brand-name">Gal Barber</div>
-            <div class="brand-sub">Painel do dono</div>
+            <div class="brand-sub">Administrativo</div>
           </div>
         </div>
         <div class="topbar-spacer"></div>
@@ -361,7 +362,7 @@
 <main class="wrap hidden" id="viewPin">
       <div class="pin-wrap">
         <div class="hero hero-bg">
-          <h1>Painel do dono</h1>
+          <h1>Administrativo</h1>
           <p>Digite o PIN para entrar</p>
           <p class="slogan">Barba. Cabelo. Cerveja.</p>
         <div class="rule"></div>
@@ -383,7 +384,7 @@
     <!-- ============ PAINEL DO DONO ============ -->
 <main class="wrap wrap-wide hidden" id="viewAdmin">
       <div class="hero" style="text-align:left">
-        <h1 style="font-size:1.6rem">Painel do dono</h1>
+        <h1 style="font-size:1.6rem">Administrativo</h1>
         <p>Gal Barber · Wilian Gal · barbeiro</p>
       </div>
 
@@ -524,7 +525,7 @@
 
     <footer>
       <div class="rules" id="rulesBox"></div>
-      Gal Barber · Wilian Gal — barbeiro · Painel do dono · <a class="link-quiet" href="../index.html">Ver site do cliente</a>
+      Gal Barber · Wilian Gal — barbeiro · Administrativo · <a class="link-quiet" href="../index.html">Ver site do cliente</a>
     </footer>
     <div class="toast" id="toast" role="status"></div>
 
@@ -1349,12 +1350,11 @@ function renderAdminDayList(){
         '<button class="btn btn-sm btn-danger" data-act="refuse" type="button">Recusar</button>';
     }
     actions += '<button class="btn btn-sm btn-danger" data-act="delete" type="button">Excluir</button></div>';
-    actions += '<div class="booking-actions booking-actions-sub"><a class="btn btn-wa" href="' + clientWa + '" target="_blank" rel="noopener">WhatsApp</a></div>';
     div.innerHTML =
       '<div class="booking-top"><div class="booking-main">' +
         '<div class="booking-line1"><span class="booking-time">' + esc(b.time) + '</span><span class="booking-name">' + esc(b.clientName) + '</span></div>' +
         '<div class="booking-meta">' + esc(b.serviceName) + ' · ' + fmtBRL(b.price) + '</div>' +
-        '<div class="booking-meta booking-sub">' + esc(fmtPhone(b.clientPhone)) + ' · ' + esc(b.code) + testTxt + '</div>' +
+        '<div class="booking-meta booking-sub"><a class="wa-link" href="' + clientWa + '" target="_blank" rel="noopener">' + esc(fmtPhone(b.clientPhone)) + ' ↗</a>' + testTxt + '</div>' +
       '</div><div class="pills">' + pixPill + '</div></div>' +
       actions;
     var btnAccept = div.querySelector('[data-act="accept"]');
@@ -1465,7 +1465,7 @@ function renderFinance(){
     var row = document.createElement("div");
     row.className = "list-row";
     row.innerHTML = '<div class="lr-main"><div class="lr-name">' + esc(b.clientName) + '</div>' +
-      '<div class="lr-sub">' + esc(b.serviceName) + ' · ' + esc(b.barberName) + ' · ' + fmtDateShort(b.date) + ' às ' + esc(b.time) + ' · ' + esc(b.code) + '</div></div>' +
+      '<div class="lr-sub">' + esc(b.serviceName) + ' · ' + esc(b.barberName) + ' · ' + fmtDateShort(b.date) + ' às ' + esc(b.time) + '</div></div>' +
       '<div class="lr-value">' + fmtBRL(b.price) + '</div>';
     box.appendChild(row);
   });
@@ -1502,7 +1502,7 @@ function renderPix(){
     row.innerHTML =
       '<div class="booking-top"><div>' +
         '<div class="booking-name">' + esc(b.clientName) + ' — ' + fmtBRL(b.price) + '</div>' +
-        '<div class="booking-meta">' + esc(b.serviceName) + ' · ' + fmtDateShort(b.date) + ' às ' + esc(b.time) + ' · ' + esc(b.code) + testTxt + '</div>' +
+        '<div class="booking-meta">' + esc(b.serviceName) + ' · ' + fmtDateShort(b.date) + ' às ' + esc(b.time) + testTxt + '</div>' +
       '</div><div class="pills">' + pixPill + '</div></div>' +
       (b.paid ? "" : '<div class="booking-actions"><button class="btn btn-sm btn-gold" data-act="confirmPix" type="button">Confirmar recebimento</button></div>');
     var btn = row.querySelector('[data-act="confirmPix"]');
