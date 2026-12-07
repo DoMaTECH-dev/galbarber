@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Regras ABERTAS de propósito por enquanto: o login do dono ainda não foi
+    // separado (admin usa PIN local). Quando o login for separado, restringir:
+    // só o e-mail do dono escreve, clientes só criam a própria reserva.
+    match /bookings/{bookingId} {
+      allow read, create, update, delete: if true;
+    }
+    match /services/{serviceId} {
+      allow read, write: if true;
+    }
+    match /barbers/{barberId} {
+      allow read, write: if true;
+    }
+    match /settings/{doc} {
+      allow read, write: if true;
+    }
+    // Gatilho de notificação: o cliente cria um doc ao agendar; o backend
+    // (Cloud Function, a fazer depois) lê e dispara o push, marcando enviado.
+    match /notifications/{notificationId} {
+      allow read, create, update, delete: if true;
+    }
+    // Tokens FCM dos aparelhos do dono (inscrição p/ push com app fechado).
+    match /adminTokens/{tokenId} {
+      allow read, write: if true;
+    }
+  }
+}

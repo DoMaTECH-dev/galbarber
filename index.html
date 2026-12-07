@@ -11,7 +11,8 @@
       Página do CLIENTE (site): agendamento em 5 passos + Pix de teste.
       O painel do dono fica em admin/ (site separado, com PIN).
       Imagens: images/logo.png (logo) e images/fundo.jpg (4 fotos do Instagram).
-      DADOS: localStorage, só neste navegador/dispositivo. O Pix é de TESTE.
+      DADOS: Firebase (Firestore, projeto gal-barber-cfb2d) com fallback no
+      localStorage deste navegador. O Pix é de TESTE.
     -->
     <style>
       :root{
@@ -436,6 +437,10 @@
     </footer>
     <div class="toast" id="toast" role="status"></div>
 
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="firebase-sync.js"></script>
     <script>
 
 "use strict";
@@ -532,6 +537,90 @@ function saveState(s){
 }
 
 var state = loadState();
+
+/* ---------------- sincronização com o Firebase ----------------
+   Os dados passam a viver no Firestore (projeto Gal Barber) e são
+   compartilhados entre aparelhos. O localStorage continua como cache
+   e como fallback quando não há internet — e o que for feito offline
+   é enviado quando a conexão voltar (sem duplicar). O PIN do dono
+   nunca vai para o Firebase. */
+var _syncSeen = { bookings:false, services:false, barbers:false, settings:false };
+function mergePendingBookings(list){
+  var merged = list.slice();
+  var ids = {};
+  list.forEach(function(b){ ids[b.id] = true; });
+  var pend = (window.GB && GB.pendingBookingIds) ? GB.pendingBookingIds() : [];
+  state.bookings.forEach(function(b){ if(!ids[b.id] && pend.indexOf(b.id) !== -1) merged.push(b); });
+  return merged;
+}
+function applySettingsDoc(doc){
+  if(!doc) return;
+  if(doc.rules !== undefined) state.rules = doc.rules;
+  if(doc.pixKey !== undefined) state.pixKey = doc.pixKey;
+  if(doc.pixName) state.pixName = doc.pixName;
+  if(doc.pixCity) state.pixCity = doc.pixCity;
+  if(doc.ownerWhatsApp) state.ownerWhatsApp = doc.ownerWhatsApp;
+  saveState(state);
+  renderRules();
+  if($("cfgOwnerWa")) $("cfgOwnerWa").value = state.ownerWhatsApp || OWNER_WHATSAPP;
+  if(typeof renderRulesConfig === "function") renderRulesConfig();
+  if(typeof renderPixConfig === "function") renderPixConfig();
+}
+function startFirebaseSync(){
+  if(!window.GB) return;
+  GB.onBookings(function(list){
+    var isFirst = !_syncSeen.bookings; _syncSeen.bookings = true;
+    if(isFirst && !list.length){
+      /* Primeiro retorno veio vazio (cache local): mantém os dados
+         locais e sobe para o Firestore o que ainda não está lá. */
+      GB.reconcile("bookings", state.bookings, function(b){ GB.createBooking(b); });
+      return;
+    }
+    if(isFirst) GB.reconcile("bookings", state.bookings, function(b){ GB.createBooking(b); });
+    state.bookings = mergePendingBookings(list);
+    saveState(state);
+    updateBadge(); updatePixBadge();
+    renderServices(); renderClientCalendar();
+    if(sel.serviceId && sel.date && serviceById(sel.serviceId)) renderSlots();
+    if(typeof onRemoteBookings === "function") onRemoteBookings();
+  });
+  GB.onServices(function(list){
+    var isFirst = !_syncSeen.services; _syncSeen.services = true;
+    if(isFirst && !list.length) return;
+    if(isFirst) GB.reconcile("services", state.services, function(s){ GB.saveService(s); });
+    state.services = list;
+    saveState(state);
+    renderServices();
+    if(sel.serviceId && sel.date && serviceById(sel.serviceId)) renderSlots();
+  });
+  GB.onBarbers(function(list){
+    var isFirst = !_syncSeen.barbers; _syncSeen.barbers = true;
+    if(isFirst && !list.length) return;
+    if(isFirst) GB.reconcile("barbers", state.barbers, function(b){ GB.saveBarber(b); });
+    state.barbers = list;
+    saveState(state);
+    renderBarbers();
+  });
+  GB.onSettings(function(doc){
+    if(!_syncSeen.settings){
+      _syncSeen.settings = true;
+      /* Migração: se este aparelho já tinha CNPJ/regras/WhatsApp
+         configurados e o Firestore ainda não, sobe os dados locais. */
+      var localSnap = { rules: state.rules, pixKey: state.pixKey, pixName: state.pixName, pixCity: state.pixCity, ownerWhatsApp: state.ownerWhatsApp };
+      var localHas = (digits(localSnap.pixKey || "").length === 14) ||
+        (Array.isArray(localSnap.rules) && localSnap.rules.length) ||
+        (localSnap.ownerWhatsApp && localSnap.ownerWhatsApp !== OWNER_WHATSAPP);
+      var remoteMissing = (digits(doc.pixKey || "").length !== 14 && digits(localSnap.pixKey || "").length === 14) ||
+        (!doc.rules && localSnap.rules) ||
+        (!doc.ownerWhatsApp && localSnap.ownerWhatsApp && localSnap.ownerWhatsApp !== OWNER_WHATSAPP);
+      applySettingsDoc(doc);
+      if(localHas && remoteMissing) GB.saveSettings(localSnap);
+      return;
+    }
+    applySettingsDoc(doc);
+  });
+  GB.init();
+}
 
 /* Regras padrão da barbearia (rodapé). O dono pode editar em
    Configurações no /admin; sem regras salvas, valem estas. */
@@ -971,6 +1060,9 @@ function confirmPayment(){
   pending = null;
   state.bookings.push(b);
   saveState(state);
+  /* Sobe a reserva para o Firestore (e o gatilho de notificação) — se
+     estiver offline, fica na fila e é enviada quando voltar. */
+  if(window.GB){ GB.createBooking(b); GB.logNotification(b); }
   /* A notificação ao dono é disparada pela página do painel (/admin), que observa as reservas novas. */
 
   $("confirmCode").textContent = b.code;
@@ -1059,9 +1151,12 @@ function markedDates(){
 
 function renderAdminAgenda(){
   // Abrir a agenda marca as reservas novas como vistas.
-  var changed = false;
-  state.bookings.forEach(function(b){ if(b.isNew){ b.isNew = false; changed = true; } });
-  if(changed) saveState(state);
+  var changed = false, seenIds = [];
+  state.bookings.forEach(function(b){ if(b.isNew){ b.isNew = false; changed = true; seenIds.push(b.id); } });
+  if(changed){
+    saveState(state);
+    if(window.GB) seenIds.forEach(function(id){ GB.updateBooking(id, {isNew:false}); });
+  }
   updateBadge();
   updatePixBadge();
 
@@ -1113,6 +1208,7 @@ function renderAdminDayList(){
     var btnAccept = div.querySelector('[data-act="accept"]');
     if(btnAccept) btnAccept.addEventListener("click", function(){
       b.status = "confirmado"; b.isNew = false; saveState(state);
+      if(window.GB) GB.updateBooking(b.id, {status:"confirmado", isNew:false});
       renderAdminAgenda(); updatePixBadge();
       toast("Agendamento de " + b.clientName + " aceito.");
     });
@@ -1120,13 +1216,15 @@ function renderAdminDayList(){
     if(btnRefuse) btnRefuse.addEventListener("click", function(){
       if(!confirmCancel(div, "Recusar")) return;
       state.bookings = state.bookings.filter(function(x){ return x.id !== b.id; });
-      saveState(state); renderAdminAgenda(); updatePixBadge();
+      saveState(state); if(window.GB) GB.deleteBooking(b.id);
+      renderAdminAgenda(); updatePixBadge();
       toast("Agendamento recusado. O horário foi liberado.");
     });
     div.querySelector('[data-act="delete"]').addEventListener("click", function(){
       if(!confirmCancel(div, "Excluir")) return;
       state.bookings = state.bookings.filter(function(x){ return x.id !== b.id; });
-      saveState(state); renderAdminAgenda(); updatePixBadge();
+      saveState(state); if(window.GB) GB.deleteBooking(b.id);
+      renderAdminAgenda(); updatePixBadge();
       toast("Agendamento excluído. O horário foi liberado.");
     });
     box.appendChild(div);
@@ -1257,6 +1355,7 @@ function renderPix(){
     var btn = row.querySelector('[data-act="confirmPix"]');
     if(btn) btn.addEventListener("click", function(){
       b.paid = true; saveState(state);
+      if(window.GB) GB.updateBooking(b.id, {paid:true});
       renderPix();
       toast("Pix de " + b.clientName + " confirmado como recebido.");
     });
@@ -1295,7 +1394,8 @@ function renderCatalog(){
     btnD.addEventListener("click", function(){
       if(!confirmCancel(row, "Remover")) return;
       state.services = state.services.filter(function(x){ return x.id !== s.id; });
-      saveState(state); renderCatalog(); renderServices();
+      saveState(state); if(window.GB) GB.deleteService(s.id);
+      renderCatalog(); renderServices();
       toast("Serviço removido.");
     });
     actions.appendChild(btnE); actions.appendChild(btnD);
@@ -1329,7 +1429,8 @@ function renderCatalog(){
     btnD.addEventListener("click", function(){
       if(!confirmCancel(row, "Remover")) return;
       state.barbers = state.barbers.filter(function(x){ return x.id !== b.id; });
-      saveState(state); renderCatalog(); renderBarbers();
+      saveState(state); if(window.GB) GB.deleteBarber(b.id);
+      renderCatalog(); renderBarbers();
       toast("Barbeiro removido.");
     });
     actions.appendChild(btnE); actions.appendChild(btnD);
@@ -1443,15 +1544,19 @@ on("btnSvcSave", "click", function(){
   if(!(price >= 0)){ err.textContent = "Digite um preço válido."; return; }
   if(!(duration >= 5)){ err.textContent = "Digite a duração em minutos (mínimo 5)."; return; }
   err.textContent = "";
+  var savedSvc = null;
   if(editingServiceId){
     var s = serviceById(editingServiceId);
-    if(s){ s.name = name; s.price = price; s.duration = duration; }
+    if(s){ s.name = name; s.price = price; s.duration = duration; savedSvc = s; }
     toast("Serviço atualizado.");
   }else{
-    state.services.push({ id: uid("svc"), name:name, price:price, duration:duration });
+    savedSvc = { id: uid("svc"), name:name, price:price, duration:duration };
+    state.services.push(savedSvc);
     toast("Serviço adicionado.");
   }
-  saveState(state); resetServiceForm(); renderCatalog(); renderServices();
+  saveState(state);
+  if(window.GB && savedSvc) GB.saveService(savedSvc);
+  resetServiceForm(); renderCatalog(); renderServices();
 });
 on("btnSvcCancel", "click", resetServiceForm);
 
@@ -1462,15 +1567,19 @@ on("btnBarSave", "click", function(){
   if(!name){ err.textContent = "Digite o nome do barbeiro."; return; }
   if(!(commission >= 0 && commission <= 100)){ err.textContent = "Digite a comissão entre 0 e 100."; return; }
   err.textContent = "";
+  var savedBar = null;
   if(editingBarberId){
     var b = barberById(editingBarberId);
-    if(b){ b.name = name; b.commission = commission; }
+    if(b){ b.name = name; b.commission = commission; savedBar = b; }
     toast("Barbeiro atualizado.");
   }else{
-    state.barbers.push({ id: uid("bar"), name:name, commission:commission });
+    savedBar = { id: uid("bar"), name:name, commission:commission };
+    state.barbers.push(savedBar);
     toast("Barbeiro adicionado.");
   }
-  saveState(state); resetBarberForm(); renderCatalog(); renderBarbers();
+  saveState(state);
+  if(window.GB && savedBar) GB.saveBarber(savedBar);
+  resetBarberForm(); renderCatalog(); renderBarbers();
 });
 on("btnBarCancel", "click", resetBarberForm);
 
@@ -1487,7 +1596,8 @@ on("btnWaSave", "click", function(){
   var err = $("waCfgError");
   var v = digits($("cfgOwnerWa").value);
   if(v.length < 12){ err.textContent = "Digite o WhatsApp com DDI + DDD + número (ex.: 5549999999999)."; return; }
-  state.ownerWhatsApp = v; saveState(state); err.textContent = "";
+  state.ownerWhatsApp = v; saveState(state); if(window.GB) GB.saveSettings(state);
+  err.textContent = "";
   toast("WhatsApp do dono salvo.");
 });
 on("btnEnableNotif", "click", enableNotifications);
@@ -1499,7 +1609,8 @@ on("btnTestLogin", "click", function(){
 on("btnRulesSave", "click", function(){
   var lines = $("rulesText").value.split("\n").map(function(l){ return l.trim(); }).filter(function(l){ return l.length > 0; });
   state.rules = lines.length ? lines : null;
-  saveState(state); renderRules();
+  saveState(state); if(window.GB) GB.saveSettings(state);
+  renderRules();
   toast("Regras atualizadas.");
 });
 on("btnPixSave", "click", function(){
@@ -1511,7 +1622,8 @@ on("btnPixSave", "click", function(){
   state.pixKey = key;
   state.pixName = name || "Gal Barber";
   state.pixCity = city || "Santa Cecília";
-  saveState(state); err.textContent = "";
+  saveState(state); if(window.GB) GB.saveSettings(state);
+  err.textContent = "";
   toast(key ? "Dados do Pix salvos. O cliente já recebe o QR válido." : "Dados do Pix salvos. O Pix continua em modo de teste.");
 });
 
@@ -1521,6 +1633,7 @@ renderServices();
 renderClientCalendar();
 updateBadge();
 renderRules();
+startFirebaseSync();
 
     </script>
   </body>
