@@ -79,6 +79,12 @@
         font-weight:600; white-space:nowrap;
       }
       .btn-owner:hover{ border-color:var(--gold-strong); }
+      @media (max-width:520px){
+        .topbar-in{ flex-wrap:wrap; gap:8px; padding:10px 12px; }
+        .brand-name{ font-size:1.15rem; }
+        .brand-logo{ width:38px; height:38px; }
+        .btn-owner{ padding:8px 12px; font-size:.85rem; min-height:38px; }
+      }
       .badge{
         position:absolute; top:-7px; right:-7px;
         min-width:22px; height:22px; padding:0 6px;
@@ -1782,6 +1788,9 @@ renderClientCalendar();
 updateBadge();
 renderRules();
 startFirebaseSync();
+/* Mostrar a tela de PIN ao abrir a página: sem esta chamada as duas
+   telas (viewPin e viewAdmin) ficam escondidas e o painel parece vazio. */
+openPin();
 
     </script>
   </body>
