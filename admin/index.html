@@ -19,11 +19,13 @@
     <style>
       :root{
         --bg:#ffffff;
-        --bg2:#faf8f3;
+        --bg2:#ffffff;
         --surface:#ffffff;
         --surface2:#ffffff;
         --line:#e9e2d2;
         --gold:#c19a3d;
+        --gold-soft:#f6ecd0;
+        --gold-line:#d9c48a;
         --gold-strong:#8a6d1f;
         --gold-ink:#1a1408;
         --text:#221c10;
@@ -37,9 +39,7 @@
       html{ -webkit-text-size-adjust:100%; }
       body{
         margin:0;
-        background:
-          radial-gradient(1200px 500px at 50% -120px, rgba(201,162,75,.10), transparent 60%),
-          var(--bg);
+        background:var(--bg);
         color:var(--text);
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         line-height:1.45;
@@ -84,6 +84,7 @@
         .brand-name{ font-size:1.15rem; }
         .brand-logo{ width:38px; height:38px; }
         .btn-owner{ padding:8px 12px; font-size:.85rem; min-height:38px; }
+        .btn-save{ width:100%; }
       }
       .badge{
         position:absolute; top:-7px; right:-7px;
@@ -110,6 +111,16 @@
         padding:18px;
         margin-top:18px;
       }
+
+      /* ---------- configurações ---------- */
+      .cfg-card{ padding:20px; }
+      .cfg-eyebrow{ font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-strong); font-weight:800; margin:0 0 2px; }
+      .cfg-head{ padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:14px; }
+      .cfg-head h3{ margin:0 0 4px; font-size:1.18rem; }
+      .cfg-head p{ margin:0; color:var(--muted); font-size:.88rem; }
+      .cfg-actions{ display:flex; justify-content:flex-end; margin-top:16px; }
+      .btn-save{ min-width:190px; }
+      .cfg-exit{ text-align:center; margin-top:22px; }
       .step-head{ display:flex; align-items:center; gap:10px; margin:0 0 14px; }
       .step-num{
         width:30px; height:30px; flex:0 0 auto; border-radius:50%;
@@ -160,7 +171,7 @@
       .day{
         position:relative; min-height:44px; border-radius:10px;
         background:var(--bg2); color:var(--text);
-        border:1px solid transparent; font-weight:600;
+        border:1px solid var(--line); font-weight:600;
         display:flex; align-items:center; justify-content:center;
       }
       .day:hover:not(:disabled){ border-color:var(--gold); }
@@ -202,8 +213,8 @@
         border:1px solid var(--line); background:var(--surface2); color:var(--text);
         font-weight:700; text-decoration:none; text-align:center;
       }
-      .btn-gold{ background:var(--gold); border-color:var(--gold); color:var(--gold-ink); }
-      .btn-gold:hover{ background:var(--gold-strong); }
+      .btn-gold{ background:#e6cb7d; border-color:#d9b45f; color:var(--gold-ink); }
+      .btn-gold:hover{ background:#d9b45f; }
       .btn-block{ width:100%; margin-top:16px; }
       .btn-wa{ background:var(--wa); border-color:var(--wa); color:#0b2e17; }
       .btn-danger{ background:transparent; border-color:var(--danger); color:var(--danger); }
@@ -250,7 +261,7 @@
         min-height:44px; padding:10px 16px; border-radius:999px;
         background:var(--surface2); color:var(--text); border:1px solid var(--line); font-weight:600;
       }
-      .tab.active{ background:var(--gold); color:var(--gold-ink); border-color:var(--gold); }
+      .tab.active{ background:var(--gold-soft); color:var(--text); border-color:var(--gold-line); }
       .tab .badge{ position:static; margin-left:6px; border:none; }
       .booking{
         border:1px solid var(--line); border-radius:14px; padding:16px;
@@ -279,6 +290,9 @@
       .booking-actions-sub .btn{ flex:1; }
       .stat-grid{ display:grid; gap:10px; }
       @media (min-width:560px){ .stat-grid{ grid-template-columns:1fr 1fr; } }
+      .dash-grid{ display:grid; gap:10px; }
+      @media (min-width:560px){ .dash-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+      .dash-time{ font-family:Georgia,"Times New Roman",serif; font-weight:800; color:var(--gold-strong); margin-right:6px; }
       .stat{ background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
       .stat .stat-label{ color:var(--muted); font-size:.85rem; }
       .stat .stat-value{ font-size:1.45rem; font-weight:800; color:var(--gold-strong); margin-top:2px; }
@@ -393,16 +407,33 @@
       </div>
 
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="agenda" type="button">Agenda<span class="badge" id="newBadge">0</span></button>
+        <button class="tab active" data-tab="painel" type="button">Painel<span class="badge" id="newBadge">0</span></button>
+        <button class="tab" data-tab="agenda" type="button">Agenda</button>
         <button class="tab" data-tab="pix" type="button">Pix Recebidos<span class="badge" id="pixBadge">0</span></button>
-        <button class="tab" data-tab="clientes" type="button">Clientes</button>
-        <button class="tab" data-tab="financeiro" type="button">Financeiro</button>
         <button class="tab" data-tab="catalogo" type="button">Catálogo</button>
         <button class="tab" data-tab="config" type="button">Configurações</button>
       </div>
 
+      <!-- Painel -->
+      <section id="tab-painel">
+        <div class="card">
+          <h3 style="margin:0 0 2px">Hoje</h3>
+          <p class="muted small" id="dashDate" style="margin:0 0 14px"></p>
+          <div class="dash-grid">
+            <div class="stat"><div class="stat-label">Agendamentos hoje</div><div class="stat-value" id="dashTodayCount">0</div></div>
+            <div class="stat"><div class="stat-label">Pix recebido hoje</div><div class="stat-value" id="dashPixReceived">R$ 0,00</div></div>
+            <div class="stat"><div class="stat-label">A receber</div><div class="stat-value" id="dashPixToReceive">R$ 0,00</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 6px">Próximos de hoje</h3>
+          <div id="dashTodayList"></div>
+          <button class="btn btn-block" id="btnGoAgenda" type="button">Ver agenda completa</button>
+        </div>
+      </section>
+
       <!-- Agenda -->
-      <section id="tab-agenda">
+      <section id="tab-agenda" class="hidden">
         <div class="card">
           <div class="cal-head">
             <button class="cal-nav" id="admCalPrev" type="button" aria-label="Mês anterior">‹</button>
@@ -429,27 +460,6 @@
           </div>
           <p class="muted small" style="margin:12px 0 0">“A receber” soma só os agendamentos confirmados com Pix ainda não recebido. Confirme o recebimento de cada Pix abaixo.</p>
           <div id="pixList"></div>
-        </div>
-      </section>
-
-      <!-- Clientes -->
-      <section id="tab-clientes" class="hidden">
-        <div class="card">
-          <h3 style="margin:0 0 6px">Clientes</h3>
-          <p class="muted small" style="margin:0">Cadastrados automaticamente a cada reserva, pelo número de WhatsApp.</p>
-          <div id="clientList"></div>
-        </div>
-      </section>
-
-      <!-- Financeiro -->
-      <section id="tab-financeiro" class="hidden">
-        <div class="card">
-          <h3 style="margin:0 0 14px">Financeiro</h3>
-          <div class="stat-grid" id="finStats"></div>
-          <div class="divider-note">
-            <h3 style="margin:0 0 6px">Reservas pagas</h3>
-            <div id="finPaidList"></div>
-          </div>
         </div>
       </section>
 
@@ -484,46 +494,59 @@
 
       <!-- Configurações -->
       <section id="tab-config" class="hidden">
-        <div class="card">
-          <h3 style="margin:0 0 6px">Notificações de reserva nova</h3>
-          <p class="muted small" style="margin:0">Quando uma reserva nova é criada neste aparelho, o app mostra uma notificação do sistema e toca um som. Ative abaixo e deixe esta página aberta para receber.</p>
-          <p class="small" id="notifStatus" style="margin:10px 0 0"></p>
-          <button class="btn btn-gold btn-block" id="btnEnableNotif" type="button">Ativar notificações</button>
+        <div class="card cfg-card">
+          <div class="cfg-head">
+            <p class="cfg-eyebrow">Notificações</p>
+            <h3>Notificações de reserva nova</h3>
+            <p>Quando uma reserva nova é criada neste aparelho, o app mostra uma notificação do sistema e toca um som. Ative abaixo e deixe esta página aberta para receber.</p>
+          </div>
+          <p class="small" id="notifStatus" style="margin:0 0 12px"></p>
+          <div class="cfg-actions"><button class="btn btn-gold btn-save" id="btnEnableNotif" type="button">Ativar notificações</button></div>
         </div>
-        <div class="card">
-          <h3 style="margin:0 0 6px">Regras da barbearia</h3>
-          <p class="muted small" style="margin:0">Uma regra por linha. É o que aparece no rodapé do site do cliente e do painel. Se apagar tudo, voltam as 5 regras padrão.</p>
+        <div class="card cfg-card">
+          <div class="cfg-head">
+            <p class="cfg-eyebrow">Regras</p>
+            <h3>Regras da barbearia</h3>
+            <p>Uma regra por linha. É o que aparece no rodapé do site do cliente e do painel. Se apagar tudo, voltam as 5 regras padrão.</p>
+          </div>
           <label class="field"><span>Regras da barbearia</span><textarea id="rulesText" rows="7" placeholder="Uma regra por linha"></textarea></label>
           <div class="error" id="rulesError"></div>
-          <button class="btn btn-gold btn-block" id="btnRulesSave" type="button">Salvar regras</button>
+          <div class="cfg-actions"><button class="btn btn-gold btn-save" id="btnRulesSave" type="button">Salvar regras</button></div>
         </div>
-        <div class="card">
-          <h3 style="margin:0 0 6px">Dados do Pix</h3>
-          <p class="muted small" style="margin:0">Com o CNPJ configurado, o cliente recebe um QR Code Pix válido no padrão BR Code. Sem CNPJ, o Pix continua em modo de teste.</p>
+        <div class="card cfg-card">
+          <div class="cfg-head">
+            <p class="cfg-eyebrow">Pagamento</p>
+            <h3>Dados do Pix</h3>
+            <p>Com o CNPJ configurado, o cliente recebe um QR Code Pix válido no padrão BR Code. Sem CNPJ, o Pix continua em modo de teste.</p>
+          </div>
           <label class="field"><span>Chave Pix (CNPJ da barbearia)</span><input type="text" id="pixKey" inputmode="numeric" autocomplete="off" placeholder="Somente números, 14 dígitos — deixe vazio para Pix de teste" /></label>
           <label class="field"><span>Nome do recebedor</span><input type="text" id="pixName" placeholder="Ex.: Gal Barber" /></label>
           <label class="field"><span>Cidade</span><input type="text" id="pixCity" placeholder="Ex.: Santa Cecília" /></label>
           <div class="error" id="pixCfgError"></div>
-          <button class="btn btn-gold btn-block" id="btnPixSave" type="button">Salvar dados do Pix</button>
+          <div class="cfg-actions"><button class="btn btn-gold btn-save" id="btnPixSave" type="button">Salvar dados do Pix</button></div>
         </div>
-        <div class="card">
-          <h3 style="margin:0 0 6px">PIN do painel</h3>
-          <p class="muted small" style="margin:0">O PIN padrão é <strong>1234</strong> — troque por um PIN só seu. Ele fica guardado neste navegador.</p>
+        <div class="card cfg-card">
+          <div class="cfg-head">
+            <p class="cfg-eyebrow">Segurança</p>
+            <h3>PIN do painel</h3>
+            <p>O PIN padrão é <strong>1234</strong> — troque por um PIN só seu. Ele fica guardado neste navegador.</p>
+          </div>
           <label class="field"><span>PIN atual</span><input type="password" id="pinCurrent" inputmode="numeric" autocomplete="off" /></label>
           <label class="field"><span>Novo PIN</span><input type="password" id="pinNew" inputmode="numeric" autocomplete="off" /></label>
           <div class="error" id="pinCfgError"></div>
-          <button class="btn btn-gold btn-block" id="btnPinSave" type="button">Salvar novo PIN</button>
+          <div class="cfg-actions"><button class="btn btn-gold btn-save" id="btnPinSave" type="button">Salvar novo PIN</button></div>
         </div>
-        <div class="card">
-          <h3 style="margin:0 0 6px">WhatsApp do dono</h3>
-          <p class="muted small" style="margin:0">Usado só no link “Avisar o dono no WhatsApp” da tela de confirmação, como último recurso.</p>
+        <div class="card cfg-card">
+          <div class="cfg-head">
+            <p class="cfg-eyebrow">Contato</p>
+            <h3>WhatsApp do dono</h3>
+            <p>Usado só no link “Avisar o dono no WhatsApp” da tela de confirmação, como último recurso.</p>
+          </div>
           <label class="field"><span>WhatsApp do dono (DDI + DDD + número)</span><input type="tel" id="cfgOwnerWa" inputmode="tel" /></label>
           <div class="error" id="waCfgError"></div>
-          <button class="btn btn-gold btn-block" id="btnWaSave" type="button">Salvar WhatsApp</button>
+          <div class="cfg-actions"><button class="btn btn-gold btn-save" id="btnWaSave" type="button">Salvar WhatsApp</button></div>
         </div>
-        <div class="card">
-          <button class="btn btn-block" id="btnExitAdmin" type="button">Sair do painel</button>
-        </div>
+        <div class="cfg-exit"><button class="btn btn-quiet" id="btnExitAdmin" type="button">Sair do painel</button></div>
       </section>
     </main>
 
@@ -641,11 +664,10 @@ function onRemoteBookings(){
   if(!adminAuthed) return;
   checkNewBookings();
   var active = document.querySelector(".tab.active");
-  var tab = active ? active.getAttribute("data-tab") : "agenda";
-  if(tab === "agenda") renderAdminAgenda();
+  var tab = active ? active.getAttribute("data-tab") : "painel";
+  if(tab === "painel") renderPainel();
+  else if(tab === "agenda") renderAdminAgenda();
   else if(tab === "pix") renderPix();
-  else if(tab === "clientes") renderClients();
-  else if(tab === "financeiro") renderFinance();
   else if(tab === "catalogo") renderCatalog();
 }
 
@@ -1272,7 +1294,7 @@ function openAdmin(){
   showView("viewAdmin");
   checkNewBookings();
   admSelectedDate = nearestBookingDate();
-  renderAdminAgenda();
+  renderPainel();
   renderRulesConfig();
   renderPixConfig();
   updateNotifStatus();
@@ -1289,13 +1311,12 @@ function nearestBookingDate(){
 function switchTab(name){
   var tabs = document.querySelectorAll(".tab");
   tabs.forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab") === name); });
-  ["agenda","pix","clientes","financeiro","catalogo","config"].forEach(function(n){
+  ["painel","agenda","pix","catalogo","config"].forEach(function(n){
     $("tab-" + n).classList.toggle("hidden", n !== name);
   });
+  if(name === "painel") renderPainel();
   if(name === "agenda") renderAdminAgenda();
   if(name === "pix") renderPix();
-  if(name === "clientes") renderClients();
-  if(name === "financeiro") renderFinance();
   if(name === "catalogo") renderCatalog();
   if(name === "config"){ updateNotifStatus(); renderRulesConfig(); renderPixConfig(); }
 }
@@ -1406,75 +1427,44 @@ function confirmCancel(container, action){
   return false;
 }
 
-/* ---------------- clientes ---------------- */
-function clientsDerived(){
-  var map = {};
-  state.bookings.forEach(function(b){
-    var key = digits(b.clientPhone);
-    if(!key) return;
-    if(!map[key]) map[key] = { name:b.clientName, phone:key, count:0, total:0 };
-    map[key].name = b.clientName;
-    map[key].count += 1;
-    if(b.paid) map[key].total += b.price;
-  });
-  return Object.keys(map).map(function(k){ return map[k]; })
-    .sort(function(a, b){ return b.count - a.count; });
-}
-function renderClients(){
-  var box = $("clientList");
-  var clients = clientsDerived();
+/* ---------------- painel ---------------- */
+function renderPainel(){
+  // Abrir o painel marca as reservas novas como vistas.
+  var changed = false, seenIds = [];
+  state.bookings.forEach(function(b){ if(b.isNew){ b.isNew = false; changed = true; seenIds.push(b.id); } });
+  if(changed){
+    saveState(state);
+    if(window.GB) seenIds.forEach(function(id){ GB.updateBooking(id, {isNew:false}); });
+  }
+  updateBadge();
+  updatePixBadge();
+
+  var today = todayISO();
+  var todays = state.bookings.filter(function(b){ return b.date === today; })
+    .sort(function(a, b){ return timeToMin(a.time) - timeToMin(b.time); });
+  $("dashTodayCount").textContent = String(todays.length);
+  var receivedToday = state.bookings.filter(function(b){ return b.paid && b.date === today; })
+    .reduce(function(s, b){ return s + b.price; }, 0);
+  var toReceive = state.bookings.filter(function(b){ return b.status === "confirmado" && !b.paid && b.date >= today; })
+    .reduce(function(s, b){ return s + b.price; }, 0);
+  $("dashPixReceived").textContent = fmtBRL(receivedToday);
+  $("dashPixToReceive").textContent = fmtBRL(toReceive);
+  $("dashDate").textContent = fmtDateLong(today).replace("-feira", "");
+  var box = $("dashTodayList");
   box.innerHTML = "";
-  if(!clients.length){
-    box.innerHTML = '<p class="empty-note">Nenhum cliente ainda. Eles aparecem aqui automaticamente após a primeira reserva.</p>';
+  if(!todays.length){
+    box.innerHTML = '<p class="empty-note">Nenhum agendamento hoje.</p>';
     return;
   }
-  clients.forEach(function(c){
+  todays.forEach(function(b){
     var row = document.createElement("div");
     row.className = "list-row";
-    row.innerHTML = '<div class="lr-main"><div class="lr-name">' + esc(c.name) + '</div>' +
-      '<div class="lr-sub">' + esc(fmtPhone(c.phone)) + ' · ' + c.count + (c.count === 1 ? " reserva" : " reservas") + '</div></div>' +
-      '<div class="lr-value">' + fmtBRL(c.total) + '</div>';
+    row.innerHTML = '<div class="lr-main"><div class="lr-name"><span class="dash-time">' + esc(b.time) + '</span>' + esc(b.clientName) + '</div>' +
+      '<div class="lr-sub">' + esc(b.serviceName) + ' · ' + esc(b.barberName) + '</div></div>' +
+      (b.paid ? '<span class="pill pill-paid">Pago</span>' : '<span class="pill pill-pend">Pendente</span>');
     box.appendChild(row);
   });
 }
-
-/* ---------------- financeiro ---------------- */
-function renderFinance(){
-  var paid = state.bookings.filter(function(b){ return b.paid; });
-  var total = paid.reduce(function(s, b){ return s + b.price; }, 0);
-  var stats = [{ label:"Faturamento total (Pix pago)", value: fmtBRL(total) },
-               { label:"Reservas pagas", value: String(paid.length) }];
-  state.barbers.forEach(function(barber){
-    var mine = paid.filter(function(b){ return b.barberId === barber.id; });
-    var sum = mine.reduce(function(s, b){ return s + b.price; }, 0);
-    var commission = sum * (Number(barber.commission) || 0) / 100;
-    stats.push({ label: barber.name + " — vendas", value: fmtBRL(sum) });
-    stats.push({ label: barber.name + " — comissão (" + barber.commission + "%)", value: fmtBRL(commission) });
-  });
-  $("finStats").innerHTML = stats.map(function(s){
-    return '<div class="stat"><div class="stat-label">' + esc(s.label) + '</div><div class="stat-value">' + esc(s.value) + '</div></div>';
-  }).join("");
-
-  var box = $("finPaidList");
-  box.innerHTML = "";
-  if(!paid.length){
-    box.innerHTML = '<p class="empty-note">Nenhuma reserva paga ainda.</p>';
-    return;
-  }
-  var sorted = paid.slice().sort(function(a, b){
-    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
-    return timeToMin(b.time) - timeToMin(a.time);
-  });
-  sorted.forEach(function(b){
-    var row = document.createElement("div");
-    row.className = "list-row";
-    row.innerHTML = '<div class="lr-main"><div class="lr-name">' + esc(b.clientName) + '</div>' +
-      '<div class="lr-sub">' + esc(b.serviceName) + ' · ' + esc(b.barberName) + ' · ' + fmtDateShort(b.date) + ' às ' + esc(b.time) + '</div></div>' +
-      '<div class="lr-value">' + fmtBRL(b.price) + '</div>';
-    box.appendChild(row);
-  });
-}
-
 
 /* ---------------- Pix recebidos ---------------- */
 function renderPix(){
@@ -1734,6 +1724,7 @@ on("btnAgain", "click", resetBookingFlow);
 document.querySelectorAll(".tab").forEach(function(t){
   t.addEventListener("click", function(){ switchTab(t.getAttribute("data-tab")); });
 });
+on("btnGoAgenda", "click", function(){ switchTab("agenda"); });
 on("btnExitAdmin", "click", function(){
   adminAuthed = false;
   showView("viewPin");
