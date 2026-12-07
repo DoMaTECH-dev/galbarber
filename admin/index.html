@@ -253,7 +253,7 @@
       .tab.active{ background:var(--gold); color:var(--gold-ink); border-color:var(--gold); }
       .tab .badge{ position:static; margin-left:6px; border:none; }
       .booking{
-        border:1px solid var(--line); border-radius:12px; padding:14px;
+        border:1px solid var(--line); border-radius:14px; padding:16px;
         background:var(--surface2); margin-top:10px;
       }
       .booking-top{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
@@ -266,6 +266,9 @@
       .pix-ok{ color:var(--ok); font-weight:700; }
       .pix-pend{ color:var(--danger); font-weight:700; }
       .wa-link{ color:var(--wa); font-weight:700; text-decoration:none; }
+      .tag-test{ font-size:.68rem; font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 8px; text-transform:uppercase; letter-spacing:.06em; align-self:center; }
+      .btn-quiet{ background:transparent; border-color:transparent; color:var(--muted); }
+      .btn-wa-wide{ flex:1; }
       .pill{ font-size:.75rem; font-weight:800; padding:4px 10px; border-radius:999px; white-space:nowrap; }
       .pill-paid{ background:rgba(127,201,127,.18); color:var(--ok); border:1px solid var(--ok); }
       .pill-pend{ background:rgba(224,101,90,.15); color:var(--danger); border:1px solid var(--danger); }
@@ -337,7 +340,7 @@
       .rules li{ margin:4px 0; }
       .qr-box img{ width:192px; height:192px; }
       /* ---------- reserva aguardando confirmação ---------- */
-      .booking-awaiting{ border-color:var(--gold); background:linear-gradient(135deg, rgba(201,162,75,.16), rgba(201,162,75,.05)); }
+      .booking-awaiting{ border-left:3px solid var(--gold); }
       .pill-wait{ background:var(--gold); color:var(--gold-ink); }
       .pill-test{ background:transparent; color:var(--muted); border:1px solid var(--muted); }
       .pills{ display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
@@ -1323,7 +1326,7 @@ function renderAdminAgenda(){
 }
 
 function renderAdminDayList(){
-  $("admDayTitle").textContent = "Reservas de " + fmtDateLong(admSelectedDate);
+  $("admDayTitle").textContent = "Reservas de " + fmtDateLong(admSelectedDate).replace("-feira", "");
   var list = state.bookings.filter(function(b){ return b.date === admSelectedDate; });
   list.sort(function(a, b){ return timeToMin(a.time) - timeToMin(b.time); });
   var box = $("admDayList");
@@ -1343,18 +1346,18 @@ function renderAdminDayList(){
     var pixPill = b.paid
       ? '<span class="pill pill-paid">Pago</span>'
       : '<span class="pill pill-pend">Pendente</span>';
-    var testTxt = b.isTest ? ' · Teste' : '';
+    var testTxt = b.isTest ? '<span class="tag-test">Teste</span>' : '';
     var actions = '<div class="booking-actions">';
     if(b.status === "aguardando"){
       actions += '<button class="btn btn-sm btn-gold" data-act="accept" type="button">Aceitar</button>' +
         '<button class="btn btn-sm btn-danger" data-act="refuse" type="button">Recusar</button>';
     }
-    actions += '<button class="btn btn-sm btn-danger" data-act="delete" type="button">Excluir</button></div>';
+    actions += '<button class="btn btn-sm btn-quiet" data-act="delete" type="button">Excluir</button></div>';
+    actions += '<div class="booking-actions"><a class="btn btn-wa btn-wa-wide" href="' + clientWa + '" target="_blank" rel="noopener">Chamar no WhatsApp</a></div>';
     div.innerHTML =
       '<div class="booking-top"><div class="booking-main">' +
-        '<div class="booking-line1"><span class="booking-time">' + esc(b.time) + '</span><span class="booking-name">' + esc(b.clientName) + '</span></div>' +
+        '<div class="booking-line1"><span class="booking-time">' + esc(b.time) + '</span><span class="booking-name">' + esc(b.clientName) + '</span>' + testTxt + '</div>' +
         '<div class="booking-meta">' + esc(b.serviceName) + ' · ' + fmtBRL(b.price) + '</div>' +
-        '<div class="booking-meta booking-sub"><a class="wa-link" href="' + clientWa + '" target="_blank" rel="noopener">' + esc(fmtPhone(b.clientPhone)) + ' ↗</a>' + testTxt + '</div>' +
       '</div><div class="pills">' + pixPill + '</div></div>' +
       actions;
     var btnAccept = div.querySelector('[data-act="accept"]');
