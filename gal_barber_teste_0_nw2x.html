@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>Gal Barber | Agendamentos</title>
+<style>
+:root{--bg:#101010;--panel:#1b1b1b;--panel2:#242424;--gold:#d6ad62;--text:#f5f2eb;--muted:#aaa49a;--line:#383838;--green:#3fa66b;--red:#c65c5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-weight:700}.wrap{max-width:1100px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:20px}.brand h1{font-size:21px;margin:0;letter-spacing:2px}.brand small{color:var(--muted);letter-spacing:2px}.outline{background:transparent;border:1px solid var(--gold);color:var(--gold)}.hero{padding:42px 0 28px;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center}.hero h2{font-size:clamp(32px,5vw,54px);line-height:1.05;margin:0 0 12px}.hero h2 span{color:var(--gold)}.hero p{color:var(--muted);line-height:1.6}.hero-art{min-height:210px;border-radius:18px;background:linear-gradient(135deg,#3a2c1b,#171717 55%,#72572d);display:grid;place-items:center;border:1px solid #5a4728}.hero-art strong{font-size:64px;color:#e1c184;letter-spacing:5px}.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 14px}.section-title h3{margin:0;font-size:22px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}.service{display:flex;flex-direction:column;gap:10px}.service strong{font-size:18px}.price{color:var(--gold);font-weight:800;font-size:20px}.service button,.primary{background:var(--gold);color:#17120a}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.booking{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:13px;color:var(--muted)}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#121212;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--gold)}.slots{display:flex;flex-wrap:wrap;gap:8px}.slot{background:#222;color:var(--text);border:1px solid var(--line);padding:10px 13px}.slot.selected{background:var(--gold);color:#17120a;border-color:var(--gold)}.slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}.notice{padding:12px;border-radius:10px;background:#1b2c21;color:#bce7c9;border:1px solid #315a3c;display:none;margin-top:12px}.admin{display:none;margin-top:28px}.admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tab.active{background:var(--gold);color:#17120a}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat b{display:block;font-size:26px;color:var(--gold);margin-top:7px}.appt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.appt:last-child{border:0}.appt small{display:block;color:var(--muted);margin-top:5px}.status{font-size:12px;padding:5px 8px;border-radius:20px;background:#263e2e;color:#a8e0b8}.status.cancel{background:#422727;color:#f0aaaa}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:8px 10px;font-size:12px}.empty{color:var(--muted);padding:20px 0}.footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:720px){.hero{grid-template-columns:1fr;padding-top:30px}.hero-art{min-height:140px}.hero-art strong{font-size:48px}.grid{grid-template-columns:1fr}.booking{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{grid-template-columns:1fr}.top{align-items:flex-start}.brand h1{font-size:17px}.wrap{padding:16px}.appt{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="logo">GB</div><div><h1>GAL BARBER</h1><small>BARBEARIA • AGENDAMENTO</small></div></div>
+  <button class="outline" id="adminOpen">Área administrativa</button>
+</header>
+
+<section class="hero">
+  <div><h2>Seu estilo.<br><span>Seu momento.</span></h2><p>Escolha o serviço, selecione o melhor horário e solicite seu agendamento. Simples, rápido e sem complicação.</p><button class="primary" onclick="document.getElementById('bookingSection').scrollIntoView({behavior:'smooth'})">Agendar agora</button></div>
+  <div class="hero-art"><strong>GB</strong></div>
+</section>
+
+<section>
+  <div class="section-title"><h3>Nossos serviços</h3><span class="muted">Valores de demonstração</span></div>
+  <div class="grid" id="services">
+    <article class="card service"><strong>Corte tradicional</strong><span class="muted">Corte na tesoura ou máquina</span><div class="price">R$ 35,00</div><button onclick="chooseService('Corte tradicional')">Escolher serviço</button></article>
+    <article class="card service"><strong>Barba</strong><span class="muted">Acabamento e alinhamento</span><div class="price">R$ 25,00</div><button onclick="chooseService('Barba')">Escolher serviço</button></article>
+    <article class="card service"><strong>Corte + barba</strong><span class="muted">Combo completo</span><div class="price">R$ 55,00</div><button onclick="chooseService('Corte + barba')">Escolher serviço</button></article>
+  </div>
+</section>
+
+<section id="bookingSection">
+  <div class="section-title"><h3>Agende seu horário</h3><span class="muted">Pré-agendamento de teste</span></div>
+  <div class="card">
+    <form id="bookingForm" class="booking">
+      <div class="field"><label for="clientName">Seu nome</label><input id="clientName" required placeholder="Nome completo"></div>
+      <div class="field"><label for="clientPhone">WhatsApp</label><input id="clientPhone" required placeholder="(00) 00000-0000"></div>
+      <div class="field"><label for="service">Serviço</label><select id="service" required><option value="">Selecione</option><option>Corte tradicional</option><option>Barba</option><option>Corte + barba</option></select></div>
+      <div class="field"><label for="date">Data</label><input id="date" type="date" required></div>
+      <div class="field full"><label>Horários disponíveis</label><div class="slots" id="slots"></div><input type="hidden" id="selectedTime" required></div>
+      <div class="field full"><button class="primary" type="submit">Solicitar agendamento</button><div class="muted" style="font-size:12px">Neste protótipo, o pedido fica salvo somente neste navegador. A confirmação é feita pela barbearia.</div><div class="notice" id="success"></div></div>
+    </form>
+  </div>
+</section>
+
+<section class="admin" id="adminPanel">
+  <div class="section-title"><div><h3>Painel administrativo</h3><span class="muted">Controle de agendamentos • demonstração</span></div><button class="secondary" id="adminClose">Fechar painel</button></div>
+  <div class="stats">
+    <div class="card stat">Total de pedidos<b id="totalCount">0</b></div>
+    <div class="card stat">Pendentes<b id="pendingCount">0</b></div>
+    <div class="card stat">Confirmados<b id="confirmedCount">0</b></div>
+  </div>
+  <div class="admin-tabs"><button class="secondary tab active" data-filter="all">Todos</button><button class="secondary tab" data-filter="Pendente">Pendentes</button><button class="secondary tab" data-filter="Confirmado">Confirmados</button><button class="secondary tab" data-filter="Cancelado">Cancelados</button></div>
+  <div class="card"><div class="section-title" style="margin-top:0"><h3>Agenda</h3><button class="secondary" id="clearDemo">Limpar pedidos de teste</button></div><div id="appointmentList"></div></div>
+  <div class="card" style="margin-top:12px"><h3>Configuração rápida</h3><p class="muted">Horários oferecidos no teste: 09:00 às 18:00, de segunda a sábado. Os horários já solicitados ficam indisponíveis para a mesma data.</p></div>
+</section>
+<footer class="footer">GAL BARBER • Protótipo de agendamento • Não conectado a servidor</footer>
+</div>
+<script>
+const KEY='galbarber_demo_appointments_v1';
+const times=['09:00','09:30','10:00','10:30','11:00','11:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00'];
+let selectedFilter='all';
+const $=id=>document.getElementById(id);
+const getAppointments=()=>JSON.parse(localStorage.getItem(KEY)||'[]');
+const saveAppointments=a=>localStorage.setItem(KEY,JSON.stringify(a));
+function chooseService(name){$('service').value=name;$('bookingSection').scrollIntoView({behavior:'smooth'});}
+function renderSlots(){
+ const date=$('date').value; const booked=getAppointments().filter(a=>a.date===date&&a.status!=='Cancelado').map(a=>a.time);
+ $('slots').innerHTML='';
+ times.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='slot'+($('selectedTime').value===t?' selected':'');b.textContent=t;b.disabled=!date||booked.includes(t);b.onclick=()=>{$('selectedTime').value=t;renderSlots()};$('slots').appendChild(b)});
+}
+function updateAdmin(){
+ const a=getAppointments();$('totalCount').textContent=a.length;$('pendingCount').textContent=a.filter(x=>x.status==='Pendente').length;$('confirmedCount').textContent=a.filter(x=>x.status==='Confirmado').length;
+ const list=a.filter(x=>selectedFilter==='all'||x.status===selectedFilter).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+ $('appointmentList').innerHTML='';
+ if(!list.length){$('appointmentList').innerHTML='<div class="empty">Nenhum agendamento nesta categoria.</div>';return}
+ list.forEach(x=>{const el=document.createElement('div');el.className='appt';const info=document.createElement('div');const date=x.date.split('-').reverse().join('/');info.innerHTML='<strong>'+escapeHtml(x.name)+'</strong><small>'+date+' às '+x.time+' • '+escapeHtml(x.service)+'</small><small>WhatsApp: '+escapeHtml(x.phone)+'</small>';const right=document.createElement('div');right.className='actions';const badge=document.createElement('span');badge.className='status'+(x.status==='Cancelado'?' cancel':'');badge.textContent=x.status;right.appendChild(badge);
+ if(x.status==='Pendente'){right.appendChild(actionButton('Confirmar','primary',()=>changeStatus(x.id,'Confirmado')));right.appendChild(actionButton('Cancelar','secondary',()=>changeStatus(x.id,'Cancelado')))}
+ if(x.status!=='Pendente'&&x.status!=='Cancelado')right.appendChild(actionButton('Cancelar','secondary',()=>changeStatus(x.id,'Cancelado')));
+ el.append(info,right);$('appointmentList').appendChild(el)});
+}
+function actionButton(label,cls,fn){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b}
+function changeStatus(id,status){saveAppointments(getAppointments().map(a=>a.id===id?{...a,status}:a));updateAdmin();renderSlots()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('date').min=new Date().toISOString().slice(0,10);
+$('date').addEventListener('change',()=>{$('selectedTime').value='';renderSlots()});
+$('bookingForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!$('selectedTime').value){alert('Selecione um horário disponível.');return}
+ const a=getAppointments(),date=$('date').value,time=$('selectedTime').value;
+ if(a.some(x=>x.date===date&&x.time===time&&x.status!=='Cancelado')){alert('Este horário acabou de ser reservado. Escolha outro.');renderSlots();return}
+ a.push({id:Date.now().toString(),name:$('clientName').value.trim(),phone:$('clientPhone').value.trim(),service:$('service').value,date,time,status:'Pendente'});
+ saveAppointments(a);$('success').style.display='block';$('success').textContent='Pedido registrado! Seu horário está pendente de confirmação pela barbearia.';$('bookingForm').reset();$('selectedTime').value='';renderSlots();updateAdmin();
+});
+$('adminOpen').onclick=()=>{const pass=prompt('Senha de demonstração do painel:');if(pass==='1234'){$('adminPanel').style.display='block';updateAdmin();$('adminPanel').scrollIntoView({behavior:'smooth'})}else if(pass!==null)alert('Senha incorreta. Para este teste, use 1234.');};
+$('adminClose').onclick=()=>$('adminPanel').style.display='none';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');selectedFilter=b.dataset.filter;updateAdmin()});
+$('clearDemo').onclick=()=>{if(confirm('Apagar todos os pedidos salvos neste navegador?')){saveAppointments([]);updateAdmin();renderSlots()}};
+renderSlots();
+</script>
+</body>
+</html>
