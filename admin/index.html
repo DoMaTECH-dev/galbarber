@@ -258,6 +258,12 @@
       .booking-top{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
       .booking-name{ font-weight:800; font-size:1.02rem; }
       .booking-meta{ color:var(--muted); font-size:.88rem; margin-top:2px; }
+      .booking-line1{ display:flex; align-items:baseline; gap:8px; }
+      .booking-time{ font-weight:800; font-size:1.15rem; color:var(--gold-strong); font-variant-numeric:tabular-nums; }
+      .booking-main{ min-width:0; }
+      .booking-sub{ font-size:.82rem; }
+      .pix-ok{ color:var(--ok); font-weight:700; }
+      .pix-pend{ color:var(--danger); font-weight:700; }
       .pill{ font-size:.75rem; font-weight:800; padding:4px 10px; border-radius:999px; white-space:nowrap; }
       .pill-paid{ background:rgba(127,201,127,.18); color:var(--ok); border:1px solid var(--ok); }
       .pill-pend{ background:rgba(224,101,90,.15); color:var(--danger); border:1px solid var(--danger); }
@@ -650,6 +656,41 @@ function mergePendingBookings(list){
   state.bookings.forEach(function(b){ if(!ids[b.id] && pend.indexOf(b.id) !== -1) merged.push(b); });
   return merged;
 }
+/* Alterações locais ainda não confirmadas pelo Firestore. O onSnapshot
+   pode trazer uma foto antiga (ex.: "aguardando") depois de o dono clicar
+   em Aceitar/Excluir/Confirmar Pix e antes de a escrita chegar ao
+   Firestore; sem isto a tela voltava sozinha para o estado antigo e o
+   dono precisava clicar de novo. Enquanto o id estiver marcado, a versão
+   local vence; quando o Firestore confirmar os mesmos valores, a marca
+   é removida. Expira em 30 s para não travar nada se a escrita falhar. */
+var _dirtyBookings = {};   // id -> {status, paid, at}
+var _deletedBookings = {}; // id -> timestamp
+function mergeRemoteBookings(list){
+  var now = Date.now();
+  var merged = mergePendingBookings(list);
+  var localById = {};
+  state.bookings.forEach(function(b){ localById[b.id] = b; });
+  var pendIds = (window.GB && GB.pendingBookingIds) ? GB.pendingBookingIds() : [];
+  var out = [];
+  merged.forEach(function(rb){
+    if(_dirtyBookings[rb.id]){
+      var d = _dirtyBookings[rb.id];
+      var lb = localById[rb.id];
+      var stillPending = pendIds.indexOf(rb.id) !== -1;
+      var differs = lb && (lb.status !== rb.status || !!lb.paid !== !!rb.paid);
+      if(now - d.at > 30000 && !stillPending){ delete _dirtyBookings[rb.id]; }
+      else if(differs || stillPending){ out.push(lb || rb); return; }
+      else delete _dirtyBookings[rb.id];
+    }
+    var delAt = _deletedBookings[rb.id];
+    if(delAt){
+      if(now - delAt > 30000) delete _deletedBookings[rb.id];
+      else return; /* exclusão local ainda não chegou: não ressuscita */
+    }
+    out.push(rb);
+  });
+  return out;
+}
 function applySettingsDoc(doc){
   if(!doc) return;
   if(doc.rules !== undefined) state.rules = doc.rules;
@@ -674,7 +715,7 @@ function startFirebaseSync(){
       return;
     }
     if(isFirst) GB.reconcile("bookings", state.bookings, function(b){ GB.createBooking(b); });
-    state.bookings = mergePendingBookings(list);
+    state.bookings = mergeRemoteBookings(list);
     saveState(state);
     updateBadge(); updatePixBadge();
     renderServices(); renderClientCalendar();
@@ -1295,27 +1336,28 @@ function renderAdminDayList(){
     var statusPill = b.status === "aguardando"
       ? '<span class="pill pill-wait">Aguardando</span>'
       : '<span class="pill pill-paid">Confirmado</span>';
-    var pixPill = b.paid
-      ? '<span class="pill pill-paid">Pix pago</span>'
-      : '<span class="pill pill-pend">Pix pendente</span>';
-    var testPill = b.isTest ? '<span class="pill pill-test">Teste</span>' : "";
+    var pixTxt = b.paid
+      ? '<span class="pix-ok">Pix pago</span>'
+      : '<span class="pix-pend">Pix pendente</span>';
+    var testTxt = b.isTest ? ' · Teste' : '';
     var actions = "";
     if(b.status === "aguardando"){
       actions += '<button class="btn btn-sm btn-gold" data-act="accept" type="button">Aceitar</button>' +
         '<button class="btn btn-sm btn-danger" data-act="refuse" type="button">Recusar</button>';
     }
-    actions += '<a class="btn btn-sm btn-wa" href="' + clientWa + '" target="_blank" rel="noopener">Chamar no WhatsApp</a>' +
+    actions += '<a class="btn btn-sm btn-wa" href="' + clientWa + '" target="_blank" rel="noopener">WhatsApp</a>' +
       '<button class="btn btn-sm btn-danger" data-act="delete" type="button">Excluir</button>';
     div.innerHTML =
-      '<div class="booking-top"><div>' +
-        '<div class="booking-name">' + esc(b.clientName) + '</div>' +
-        '<div class="booking-meta">' + esc(b.serviceName) + ' com ' + esc(b.barberName) + ' · ' + esc(b.time) + ' · ' + fmtBRL(b.price) + '</div>' +
-        '<div class="booking-meta">WhatsApp: ' + esc(fmtPhone(b.clientPhone)) + ' · Código: ' + esc(b.code) + '</div>' +
-      '</div><div class="pills">' + statusPill + pixPill + testPill + '</div></div>' +
+      '<div class="booking-top"><div class="booking-main">' +
+        '<div class="booking-line1"><span class="booking-time">' + esc(b.time) + '</span><span class="booking-name">' + esc(b.clientName) + '</span></div>' +
+        '<div class="booking-meta">' + esc(b.serviceName) + ' · ' + fmtBRL(b.price) + '</div>' +
+        '<div class="booking-meta booking-sub">' + esc(fmtPhone(b.clientPhone)) + ' · ' + esc(b.code) + ' · ' + pixTxt + testTxt + '</div>' +
+      '</div><div class="pills">' + statusPill + '</div></div>' +
       '<div class="booking-actions">' + actions + '</div>';
     var btnAccept = div.querySelector('[data-act="accept"]');
     if(btnAccept) btnAccept.addEventListener("click", function(){
       b.status = "confirmado"; b.isNew = false; saveState(state);
+      _dirtyBookings[b.id] = {status:"confirmado", paid:!!b.paid, at:Date.now()};
       if(window.GB) GB.updateBooking(b.id, {status:"confirmado", isNew:false});
       renderAdminAgenda(); updatePixBadge();
       toast("Agendamento de " + b.clientName + " aceito.");
@@ -1324,6 +1366,7 @@ function renderAdminDayList(){
     if(btnRefuse) btnRefuse.addEventListener("click", function(){
       if(!confirmCancel(div, "Recusar")) return;
       state.bookings = state.bookings.filter(function(x){ return x.id !== b.id; });
+      _deletedBookings[b.id] = Date.now(); delete _dirtyBookings[b.id];
       saveState(state); if(window.GB) GB.deleteBooking(b.id);
       renderAdminAgenda(); updatePixBadge();
       toast("Agendamento recusado. O horário foi liberado.");
@@ -1331,6 +1374,7 @@ function renderAdminDayList(){
     div.querySelector('[data-act="delete"]').addEventListener("click", function(){
       if(!confirmCancel(div, "Excluir")) return;
       state.bookings = state.bookings.filter(function(x){ return x.id !== b.id; });
+      _deletedBookings[b.id] = Date.now(); delete _dirtyBookings[b.id];
       saveState(state); if(window.GB) GB.deleteBooking(b.id);
       renderAdminAgenda(); updatePixBadge();
       toast("Agendamento excluído. O horário foi liberado.");
@@ -1463,6 +1507,7 @@ function renderPix(){
     var btn = row.querySelector('[data-act="confirmPix"]');
     if(btn) btn.addEventListener("click", function(){
       b.paid = true; saveState(state);
+      _dirtyBookings[b.id] = {status:b.status, paid:true, at:Date.now()};
       if(window.GB) GB.updateBooking(b.id, {paid:true});
       renderPix();
       toast("Pix de " + b.clientName + " confirmado como recebido.");
