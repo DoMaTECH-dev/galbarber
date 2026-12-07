@@ -8,7 +8,7 @@
     <title>Gal Barber — Painel do dono</title>
     <!--
       GAL BARBER — painel do dono (Wilian Gal, @o_galbarber).
-      Página do DONO (site separado): PIN e depois Agenda, Clientes,
+      Página do DONO (site separado): PIN e depois Agenda, Pix Recebidos, Clientes,
       Financeiro, Catálogo e Configurações. Notificações de reserva nova
       via Notification API quando esta página está aberta.
       Imagens: ../images/logo.png e ../images/fundo.jpg.
@@ -308,6 +308,22 @@
       }
       .opt.featured .opt-name{ font-size:1.12rem; }
       .opt.featured .opt-price{ font-size:1.2rem; }
+
+      /* ---------- regras da barbearia (rodapé) ---------- */
+      .rules{
+        text-align:left; max-width:640px; margin:18px auto 0;
+        background:var(--surface); border:1px solid var(--line);
+        border-left:3px solid var(--gold); border-radius:12px; padding:14px 18px;
+      }
+      .rules h3{ margin:0 0 8px; font-size:1rem; color:var(--gold-strong); }
+      .rules ol{ margin:0; padding-left:20px; color:var(--muted); font-size:.9rem; }
+      .rules li{ margin:4px 0; }
+      .qr-box img{ width:192px; height:192px; }
+      /* ---------- reserva aguardando confirmação ---------- */
+      .booking-awaiting{ border-color:var(--gold); background:linear-gradient(135deg, rgba(201,162,75,.16), rgba(201,162,75,.05)); }
+      .pill-wait{ background:var(--gold); color:var(--gold-ink); }
+      .pill-test{ background:transparent; color:var(--muted); border:1px solid var(--muted); }
+      .pills{ display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
     </style>
   </head>
   <body>
@@ -341,6 +357,8 @@
           </label>
           <div class="error" id="pinError"></div>
           <button class="btn btn-gold btn-block" id="btnPinEnter" type="button">Entrar no painel</button>
+          <button class="btn btn-block" id="btnTestLogin" type="button" style="background:transparent">Entrar como teste</button>
+          <p class="muted small" style="text-align:center;margin:8px 0 0">Acesso de teste — entra no painel sem PIN, para testar as funções do dono.</p>
           <button class="btn btn-block" id="btnPinBack" type="button" style="background:transparent">Voltar ao agendamento</button>
         </section>
       </div>
@@ -355,6 +373,7 @@
 
       <div class="tabs" role="tablist">
         <button class="tab active" data-tab="agenda" type="button">Agenda<span class="badge" id="newBadge">0</span></button>
+        <button class="tab" data-tab="pix" type="button">Pix Recebidos<span class="badge" id="pixBadge">0</span></button>
         <button class="tab" data-tab="clientes" type="button">Clientes</button>
         <button class="tab" data-tab="financeiro" type="button">Financeiro</button>
         <button class="tab" data-tab="catalogo" type="button">Catálogo</button>
@@ -376,6 +395,19 @@
         <div class="card">
           <h3 id="admDayTitle" style="margin:0 0 6px">Reservas do dia</h3>
           <div id="admDayList"></div>
+        </div>
+      </section>
+
+      <!-- Pix Recebidos -->
+      <section id="tab-pix" class="hidden">
+        <div class="card">
+          <h3 style="margin:0 0 14px">Pix Recebidos</h3>
+          <div class="stat-grid">
+            <div class="stat"><div class="stat-label">Recebido</div><div class="stat-value" id="pixReceived">R$ 0,00</div></div>
+            <div class="stat"><div class="stat-label">A receber</div><div class="stat-value" id="pixToReceive">R$ 0,00</div></div>
+          </div>
+          <p class="muted small" style="margin:12px 0 0">“A receber” soma só os agendamentos confirmados com Pix ainda não recebido. Confirme o recebimento de cada Pix abaixo.</p>
+          <div id="pixList"></div>
         </div>
       </section>
 
@@ -438,6 +470,22 @@
           <button class="btn btn-gold btn-block" id="btnEnableNotif" type="button">Ativar notificações</button>
         </div>
         <div class="card">
+          <h3 style="margin:0 0 6px">Regras da barbearia</h3>
+          <p class="muted small" style="margin:0">Uma regra por linha. É o que aparece no rodapé do site do cliente e do painel. Se apagar tudo, voltam as 5 regras padrão.</p>
+          <label class="field"><span>Regras da barbearia</span><textarea id="rulesText" rows="7" placeholder="Uma regra por linha"></textarea></label>
+          <div class="error" id="rulesError"></div>
+          <button class="btn btn-gold btn-block" id="btnRulesSave" type="button">Salvar regras</button>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 6px">Dados do Pix</h3>
+          <p class="muted small" style="margin:0">Com o CNPJ configurado, o cliente recebe um QR Code Pix válido no padrão BR Code. Sem CNPJ, o Pix continua em modo de teste.</p>
+          <label class="field"><span>Chave Pix (CNPJ da barbearia)</span><input type="text" id="pixKey" inputmode="numeric" autocomplete="off" placeholder="Somente números, 14 dígitos — deixe vazio para Pix de teste" /></label>
+          <label class="field"><span>Nome do recebedor</span><input type="text" id="pixName" placeholder="Ex.: Gal Barber" /></label>
+          <label class="field"><span>Cidade</span><input type="text" id="pixCity" placeholder="Ex.: Santa Cecília" /></label>
+          <div class="error" id="pixCfgError"></div>
+          <button class="btn btn-gold btn-block" id="btnPixSave" type="button">Salvar dados do Pix</button>
+        </div>
+        <div class="card">
           <h3 style="margin:0 0 6px">PIN do painel</h3>
           <p class="muted small" style="margin:0">O PIN padrão é <strong>1234</strong> — troque por um PIN só seu. Ele fica guardado neste navegador.</p>
           <label class="field"><span>PIN atual</span><input type="password" id="pinCurrent" inputmode="numeric" autocomplete="off" /></label>
@@ -458,7 +506,10 @@
       </section>
     </main>
 
-    <footer>Gal Barber · Wilian Gal — barbeiro · Painel do dono · <a class="link-quiet" href="../index.html">Ver site do cliente</a></footer>
+    <footer>
+      <div class="rules" id="rulesBox"></div>
+      Gal Barber · Wilian Gal — barbeiro · Painel do dono · <a class="link-quiet" href="../index.html">Ver site do cliente</a>
+    </footer>
     <div class="toast" id="toast" role="status"></div>
 
     <script>
@@ -490,6 +541,22 @@ var MONTHS = ["janeiro","fevereiro","março","abril","maio","junho","julho","ago
 var WEEKDAYS = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 
 /* ---------------- estado ---------------- */
+/* Próximo dia de funcionamento (pula o domingo, quando a barbearia fecha). */
+function nextOpenDay(from){
+  var d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
+  while(d.getDay() === 0) d.setDate(d.getDate() + 1);
+  return d;
+}
+/* Duas reservas de exemplo (marcadas como teste) para o painel não abrir
+   vazio quando ainda não há nenhum dado salvo. O dono pode excluí-las. */
+function seedBookings(){
+  var day = toISO(nextOpenDay(new Date()));
+  var now = new Date().toISOString();
+  return [
+    { id:"bk-test1", code:"GAL-TST1", serviceId:"svc1", serviceName:"Corte de cabelo", price:50, duration:30, barberId:"bar1", barberName:"Wilian Gal", date:day, time:"10:00", clientName:"Cliente Teste 1", clientPhone:"49999999999", status:"aguardando", paid:false, isNew:false, isTest:true, createdAt:now },
+    { id:"bk-test2", code:"GAL-TST2", serviceId:"svc3", serviceName:"Corte + Barba", price:75, duration:50, barberId:"bar1", barberName:"Wilian Gal", date:day, time:"14:00", clientName:"Cliente Teste 2", clientPhone:"49999999998", status:"confirmado", paid:false, isNew:false, isTest:true, createdAt:now }
+  ];
+}
 function defaultState(){
   return {
     services: [
@@ -500,9 +567,13 @@ function defaultState(){
     barbers: [
       { id:"bar1", name:"Wilian Gal", commission:50 }
     ],
-    bookings: [],
+    bookings: seedBookings(),
     pin: DEFAULT_PIN,
-    ownerWhatsApp: OWNER_WHATSAPP
+    ownerWhatsApp: OWNER_WHATSAPP,
+    rules: null,
+    pixKey: "",
+    pixName: "Gal Barber",
+    pixCity: "Santa Cecília"
   };
 }
 function loadState(){
@@ -510,7 +581,22 @@ function loadState(){
     var raw = localStorage.getItem(LS_KEY);
     if(raw){
       var s = JSON.parse(raw);
-      if(s && Array.isArray(s.services) && Array.isArray(s.barbers) && Array.isArray(s.bookings)) return s;
+      if(s && Array.isArray(s.services) && Array.isArray(s.barbers) && Array.isArray(s.bookings)){
+        /* Migração: reservas antigas não tinham "status" nem os campos
+           novos — confirmado se o Pix já estava pago, aguardando se não. */
+        var changed = false;
+        s.bookings.forEach(function(b){
+          if(!b.status){ b.status = b.paid ? "confirmado" : "aguardando"; changed = true; }
+          if(typeof b.isNew !== "boolean") b.isNew = false;
+          if(typeof b.isTest !== "boolean") b.isTest = false;
+        });
+        if(typeof s.rules === "undefined") s.rules = null;
+        if(typeof s.pixKey === "undefined") s.pixKey = "";
+        if(typeof s.pixName === "undefined" || !s.pixName) s.pixName = "Gal Barber";
+        if(typeof s.pixCity === "undefined" || !s.pixCity) s.pixCity = "Santa Cecília";
+        if(changed) saveState(s);
+        return s;
+      }
     }
   }catch(e){}
   var fresh = defaultState();
@@ -520,7 +606,22 @@ function loadState(){
 function saveState(s){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(s)); }catch(e){}
 }
+
 var state = loadState();
+
+/* Regras padrão da barbearia (rodapé). O dono pode editar em
+   Configurações no /admin; sem regras salvas, valem estas. */
+var DEFAULT_RULES = [
+  "Chegue no horário agendado — tolerância de 15 minutos.",
+  "Para cancelar ou remarcar, avise com pelo menos 2 horas de antecedência pelo WhatsApp.",
+  "Pagamento somente via Pix, feito no agendamento.",
+  "Falta sem aviso pode resultar na perda do horário.",
+  "Cerveja somente para maiores de 18 anos."
+];
+function getRules(){
+  if(Array.isArray(state.rules) && state.rules.length) return state.rules;
+  return DEFAULT_RULES;
+}
 
 /* ---------------- utilidades ---------------- */
 function $(id){ return document.getElementById(id); }
@@ -767,6 +868,37 @@ function fakePixCode(booking){
     booking.code.replace("-", "") + "6304TEST";
 }
 
+/* ---------------- Pix real (BR Code / EMV) ----------------
+   Só é usado quando o dono configurou a chave Pix (CNPJ) em
+   Configurações no /admin. Sem CNPJ, o Pix continua em modo de teste. */
+function emv(id, value){
+  value = String(value);
+  return id + (value.length < 10 ? "0" : "") + value.length + value;
+}
+function noAccents(s){
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function crc16ccitt(str){
+  var crc = 0xFFFF;
+  for(var i = 0; i < str.length; i++){
+    crc ^= (str.charCodeAt(i) << 8);
+    for(var j = 0; j < 8; j++){
+      crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);
+    }
+  }
+  return ("000" + crc.toString(16).toUpperCase()).slice(-4);
+}
+function buildPixPayload(b){
+  var key = digits(state.pixKey || "");
+  var gui = emv("00", "br.gov.bcb.pix") + emv("01", key);
+  var payload = emv("00", "01") + emv("26", gui) + emv("52", "0000") + emv("53", "986") +
+    emv("54", Number(b.price).toFixed(2)) + emv("58", "BR") +
+    emv("59", noAccents(state.pixName || "Gal Barber").slice(0, 25)) +
+    emv("60", noAccents(state.pixCity || "Santa Cecília").slice(0, 15)) +
+    emv("62", emv("05", b.code)) + "6304";
+  return payload + crc16ccitt(payload);
+}
+
 /* Desenha um QR Code decorativo (padrão pseudoaleatório determinístico a
    partir do código Pix) — é só um desenho de teste, não é um QR válido. */
 function drawFakeQR(canvas, seedText){
@@ -820,13 +952,36 @@ function goToPayment(){
     barberId: barber.id, barberName: barber.name,
     date: sel.date, time: sel.time,
     clientName: name, clientPhone: phone,
-    paid: true, isNew: true,
+    status: "aguardando", paid: false, isNew: true,
     createdAt: new Date().toISOString()
   };
   $("pixSummary").textContent = pending.serviceName + " com " + pending.barberName + " · " + fmtDateShort(pending.date) + " às " + pending.time;
   $("pixAmount").textContent = fmtBRL(pending.price);
-  $("pixCode").textContent = fakePixCode(pending);
-  drawFakeQR($("qrCanvas"), fakePixCode(pending));
+  var hasPix = digits(state.pixKey || "").length === 14;
+  var qrImg = $("qrImg"), qrCanvas = $("qrCanvas");
+  if(hasPix){
+    var payload = buildPixPayload(pending);
+    $("pixCode").textContent = payload;
+    $("pixWarn").textContent = "Confira o valor antes de pagar. Após pagar, toque em “Já paguei”.";
+    if(qrImg){
+      qrImg.onerror = function(){
+        qrImg.classList.add("hidden");
+        qrCanvas.classList.remove("hidden");
+        drawFakeQR(qrCanvas, payload);
+      };
+      qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=192x192&margin=8&data=" + encodeURIComponent(payload);
+      qrImg.classList.remove("hidden");
+      qrCanvas.classList.add("hidden");
+    }else{
+      drawFakeQR(qrCanvas, payload);
+    }
+  }else{
+    $("pixCode").textContent = fakePixCode(pending);
+    $("pixWarn").textContent = "Pix de teste — configure o CNPJ em Configurações no /admin";
+    if(qrImg) qrImg.classList.add("hidden");
+    qrCanvas.classList.remove("hidden");
+    drawFakeQR(qrCanvas, fakePixCode(pending));
+  }
   showView("viewPix");
 }
 
@@ -869,6 +1024,22 @@ function updateBadge(){
   badge.textContent = n;
   badge.classList.toggle("show", n > 0);
 }
+function updatePixBadge(){
+  var badge = $("pixBadge");
+  if(!badge) return;
+  var n = 0;
+  state.bookings.forEach(function(b){ if(!b.paid) n++; });
+  badge.textContent = n;
+  badge.classList.toggle("show", n > 0);
+}
+
+/* ---------------- regras da barbearia (rodapé) ---------------- */
+function renderRules(){
+  var box = $("rulesBox");
+  if(!box) return;
+  box.innerHTML = "<h3>Regras da barbearia</h3><ol>" +
+    getRules().map(function(r){ return "<li>" + esc(r) + "</li>"; }).join("") + "</ol>";
+}
 
 function confirmPayment(){
   if(!pending) return;
@@ -885,7 +1056,8 @@ function confirmPayment(){
     ["Dia", fmtDateLong(b.date)],
     ["Hora", b.time],
     ["Valor", fmtBRL(b.price)],
-    ["Pagamento Pix", "Pago (teste)"]
+    ["Status", "Aguardando confirmação do barbeiro"],
+    ["Pagamento Pix", "Aguardando confirmação"]
   ];
   $("confirmSummary").innerHTML = rows.map(function(r){
     return '<div class="row"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>';
@@ -893,7 +1065,7 @@ function confirmPayment(){
 
   var msg = "Olá! Acabei de agendar na Gal Barber.\n" +
     "Reserva " + b.code + ": " + b.serviceName + " com " + b.barberName +
-    ", dia " + fmtDateShort(b.date) + " às " + b.time + " (" + fmtBRL(b.price) + ", Pix pago no app).\n" +
+    ", dia " + fmtDateShort(b.date) + " às " + b.time + " (" + fmtBRL(b.price) + ", aguardando confirmação do barbeiro).\n" +
     "Nome: " + b.clientName;
   $("linkOwnerWa").href = "https://wa.me/" + digits(state.ownerWhatsApp || OWNER_WHATSAPP) + "?text=" + encodeURIComponent(msg);
   showView("viewConfirm");
@@ -939,20 +1111,32 @@ var admSelectedDate = todayISO();
 function openAdmin(){
   showView("viewAdmin");
   checkNewBookings();
+  admSelectedDate = nearestBookingDate();
   renderAdminAgenda();
+  renderRulesConfig();
+  renderPixConfig();
   updateNotifStatus();
+}
+/* Dia da reserva futura mais próxima (para a agenda não abrir vazia
+   quando hoje não tem reserva). */
+function nearestBookingDate(){
+  var today = todayISO();
+  var future = state.bookings.filter(function(b){ return b.date >= today; })
+    .map(function(b){ return b.date; }).sort();
+  return future.length ? future[0] : today;
 }
 function switchTab(name){
   var tabs = document.querySelectorAll(".tab");
   tabs.forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab") === name); });
-  ["agenda","clientes","financeiro","catalogo","config"].forEach(function(n){
+  ["agenda","pix","clientes","financeiro","catalogo","config"].forEach(function(n){
     $("tab-" + n).classList.toggle("hidden", n !== name);
   });
   if(name === "agenda") renderAdminAgenda();
+  if(name === "pix") renderPix();
   if(name === "clientes") renderClients();
   if(name === "financeiro") renderFinance();
   if(name === "catalogo") renderCatalog();
-  if(name === "config") updateNotifStatus();
+  if(name === "config"){ updateNotifStatus(); renderRulesConfig(); renderPixConfig(); }
 }
 
 function markedDates(){
@@ -967,6 +1151,7 @@ function renderAdminAgenda(){
   state.bookings.forEach(function(b){ if(b.isNew){ b.isNew = false; changed = true; } });
   if(changed) saveState(state);
   updateBadge();
+  updatePixBadge();
 
   buildCalendar($("admCalGrid"), $("admCalTitle"), admCursor, {
     selectedISO: admSelectedDate,
@@ -989,35 +1174,55 @@ function renderAdminDayList(){
   }
   list.forEach(function(b){
     var div = document.createElement("div");
-    div.className = "booking";
+    div.className = "booking" + (b.status === "aguardando" ? " booking-awaiting" : "");
     var clientWa = "https://wa.me/55" + digits(b.clientPhone) + "?text=" +
       encodeURIComponent("Olá, " + b.clientName + "! Aqui é da Gal Barber, sobre a sua reserva " + b.code + " (" + b.serviceName + ", " + fmtDateShort(b.date) + " às " + b.time + ").");
+    var statusPill = b.status === "aguardando"
+      ? '<span class="pill pill-wait">Aguardando</span>'
+      : '<span class="pill pill-paid">Confirmado</span>';
+    var pixPill = b.paid
+      ? '<span class="pill pill-paid">Pix pago</span>'
+      : '<span class="pill pill-pend">Pix pendente</span>';
+    var testPill = b.isTest ? '<span class="pill pill-test">Teste</span>' : "";
+    var actions = "";
+    if(b.status === "aguardando"){
+      actions += '<button class="btn btn-sm btn-gold" data-act="accept" type="button">Aceitar</button>' +
+        '<button class="btn btn-sm btn-danger" data-act="refuse" type="button">Recusar</button>';
+    }
+    actions += '<a class="btn btn-sm btn-wa" href="' + clientWa + '" target="_blank" rel="noopener">Chamar no WhatsApp</a>' +
+      '<button class="btn btn-sm btn-danger" data-act="delete" type="button">Excluir</button>';
     div.innerHTML =
       '<div class="booking-top"><div>' +
         '<div class="booking-name">' + esc(b.clientName) + '</div>' +
         '<div class="booking-meta">' + esc(b.serviceName) + ' com ' + esc(b.barberName) + ' · ' + esc(b.time) + ' · ' + fmtBRL(b.price) + '</div>' +
         '<div class="booking-meta">WhatsApp: ' + esc(fmtPhone(b.clientPhone)) + ' · Código: ' + esc(b.code) + '</div>' +
-      '</div><span class="pill ' + (b.paid ? "pill-paid" : "pill-pend") + '">' + (b.paid ? "Pago" : "Pendente") + '</span></div>' +
-      '<div class="booking-actions">' +
-        '<button class="btn btn-sm" data-act="toggle" type="button">' + (b.paid ? "Marcar pendente" : "Marcar pago") + '</button>' +
-        '<a class="btn btn-sm btn-wa" href="' + clientWa + '" target="_blank" rel="noopener">Chamar no WhatsApp</a>' +
-        '<button class="btn btn-sm btn-danger" data-act="cancel" type="button">Cancelar</button>' +
-      '</div>';
-    div.querySelector('[data-act="toggle"]').addEventListener("click", function(){
-      b.paid = !b.paid; saveState(state); renderAdminDayList();
-      toast(b.paid ? "Reserva marcada como paga." : "Reserva marcada como pendente.");
+      '</div><div class="pills">' + statusPill + pixPill + testPill + '</div></div>' +
+      '<div class="booking-actions">' + actions + '</div>';
+    var btnAccept = div.querySelector('[data-act="accept"]');
+    if(btnAccept) btnAccept.addEventListener("click", function(){
+      b.status = "confirmado"; b.isNew = false; saveState(state);
+      renderAdminAgenda(); updatePixBadge();
+      toast("Agendamento de " + b.clientName + " aceito.");
     });
-    div.querySelector('[data-act="cancel"]').addEventListener("click", function(){
-      if(!confirmCancel(div)) return;
+    var btnRefuse = div.querySelector('[data-act="refuse"]');
+    if(btnRefuse) btnRefuse.addEventListener("click", function(){
+      if(!confirmCancel(div, "Recusar")) return;
       state.bookings = state.bookings.filter(function(x){ return x.id !== b.id; });
-      saveState(state); renderAdminAgenda();
-      toast("Reserva cancelada. O horário foi liberado.");
+      saveState(state); renderAdminAgenda(); updatePixBadge();
+      toast("Agendamento recusado. O horário foi liberado.");
+    });
+    div.querySelector('[data-act="delete"]').addEventListener("click", function(){
+      if(!confirmCancel(div, "Excluir")) return;
+      state.bookings = state.bookings.filter(function(x){ return x.id !== b.id; });
+      saveState(state); renderAdminAgenda(); updatePixBadge();
+      toast("Agendamento excluído. O horário foi liberado.");
     });
     box.appendChild(div);
   });
 }
-/* Confirmação de cancelamento embutida na página (dois toques). */
-function confirmCancel(container){
+/* Confirmação embutida na página (dois toques no mesmo botão). */
+function confirmCancel(container, action){
+  action = action || "Cancelar";
   if(container.getAttribute("data-confirming") === "1"){
     container.removeAttribute("data-confirming");
     return true;
@@ -1026,7 +1231,7 @@ function confirmCancel(container){
   var note = document.createElement("p");
   note.className = "small";
   note.style.color = "var(--danger)";
-  note.textContent = "Toque em “Cancelar” de novo para confirmar o cancelamento.";
+  note.textContent = "Toque em “" + action + "” de novo para confirmar.";
   container.appendChild(note);
   setTimeout(function(){ container.removeAttribute("data-confirming"); if(note.parentNode) note.parentNode.removeChild(note); }, 3500);
   return false;
@@ -1101,6 +1306,52 @@ function renderFinance(){
   });
 }
 
+
+/* ---------------- Pix recebidos ---------------- */
+function renderPix(){
+  var box = $("pixList");
+  if(!box) return;
+  var received = state.bookings.filter(function(b){ return b.paid; })
+    .reduce(function(s, b){ return s + b.price; }, 0);
+  var toReceive = state.bookings.filter(function(b){ return b.status === "confirmado" && !b.paid; })
+    .reduce(function(s, b){ return s + b.price; }, 0);
+  $("pixReceived").textContent = fmtBRL(received);
+  $("pixToReceive").textContent = fmtBRL(toReceive);
+  updatePixBadge();
+  var list = state.bookings.slice().sort(function(a, b){
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return timeToMin(b.time) - timeToMin(a.time);
+  });
+  box.innerHTML = "";
+  if(!list.length){
+    box.innerHTML = '<p class="empty-note">Nenhum Pix ainda. As reservas com Pix aparecem aqui.</p>';
+    return;
+  }
+  list.forEach(function(b){
+    var row = document.createElement("div");
+    row.className = "booking" + (b.status === "aguardando" ? " booking-awaiting" : "");
+    var pixPill = b.paid
+      ? '<span class="pill pill-paid">Recebido</span>'
+      : '<span class="pill pill-pend">Aguardando confirmação</span>';
+    var statusTxt = b.status === "aguardando" ? "Aguardando aceite" : "Confirmado";
+    var testTxt = b.isTest ? " · Teste" : "";
+    row.innerHTML =
+      '<div class="booking-top"><div>' +
+        '<div class="booking-name">' + esc(b.clientName) + ' — ' + fmtBRL(b.price) + '</div>' +
+        '<div class="booking-meta">' + esc(b.serviceName) + ' · ' + fmtDateShort(b.date) + ' às ' + esc(b.time) + ' · ' + esc(b.code) + '</div>' +
+        '<div class="booking-meta">' + statusTxt + testTxt + '</div>' +
+      '</div><div class="pills">' + pixPill + '</div></div>' +
+      (b.paid ? "" : '<div class="booking-actions"><button class="btn btn-sm btn-gold" data-act="confirmPix" type="button">Confirmar recebimento</button></div>');
+    var btn = row.querySelector('[data-act="confirmPix"]');
+    if(btn) btn.addEventListener("click", function(){
+      b.paid = true; saveState(state);
+      renderPix();
+      toast("Pix de " + b.clientName + " confirmado como recebido.");
+    });
+    box.appendChild(row);
+  });
+}
+
 /* ---------------- catálogo ---------------- */
 var editingServiceId = null, editingBarberId = null;
 
@@ -1118,7 +1369,7 @@ function renderCatalog(){
     actions.className = "booking-actions";
     actions.style.marginTop = "0";
     var btnE = document.createElement("button");
-    btnE.className = "btn btn-sm"; btnE.type = "button"; btnE.textContent = "Editar";
+    btnE.className = "btn btn-sm"; btnE.type = "button"; btnE.textContent = "Editar preço";
     btnE.addEventListener("click", function(){
       editingServiceId = s.id;
       $("svcFormTitle").textContent = "Editar serviço";
@@ -1130,7 +1381,7 @@ function renderCatalog(){
     var btnD = document.createElement("button");
     btnD.className = "btn btn-sm btn-danger"; btnD.type = "button"; btnD.textContent = "Remover";
     btnD.addEventListener("click", function(){
-      if(!confirmCancel(row)) return;
+      if(!confirmCancel(row, "Remover")) return;
       state.services = state.services.filter(function(x){ return x.id !== s.id; });
       saveState(state); renderCatalog(); renderServices();
       toast("Serviço removido.");
@@ -1164,7 +1415,7 @@ function renderCatalog(){
     var btnD = document.createElement("button");
     btnD.className = "btn btn-sm btn-danger"; btnD.type = "button"; btnD.textContent = "Remover";
     btnD.addEventListener("click", function(){
-      if(!confirmCancel(row)) return;
+      if(!confirmCancel(row, "Remover")) return;
       state.barbers = state.barbers.filter(function(x){ return x.id !== b.id; });
       saveState(state); renderCatalog(); renderBarbers();
       toast("Barbeiro removido.");
@@ -1208,9 +1459,21 @@ function enableNotifications(){
     updateNotifStatus();
     if(Notification.permission === "granted"){
       beep();
+
       try{ new Notification("Gal Barber", { body: "Notificações ativadas. Você será avisado a cada reserva nova." }); }catch(e){}
     }
   });
+}
+
+/* ---------------- configurações: regras e Pix ---------------- */
+function renderRulesConfig(){
+  var el = $("rulesText");
+  if(el) el.value = getRules().join("\n");
+}
+function renderPixConfig(){
+  if($("pixKey")) $("pixKey").value = state.pixKey || "";
+  if($("pixName")) $("pixName").value = state.pixName || "Gal Barber";
+  if($("pixCity")) $("pixCity").value = state.pixCity || "Santa Cecília";
 }
 
 
@@ -1336,12 +1599,36 @@ on("btnWaSave", "click", function(){
   toast("WhatsApp do dono salvo.");
 });
 on("btnEnableNotif", "click", enableNotifications);
+on("btnTestLogin", "click", function(){
+  adminAuthed = true;
+  openAdmin();
+  toast("Entrando como teste.");
+});
+on("btnRulesSave", "click", function(){
+  var lines = $("rulesText").value.split("\n").map(function(l){ return l.trim(); }).filter(function(l){ return l.length > 0; });
+  state.rules = lines.length ? lines : null;
+  saveState(state); renderRules();
+  toast("Regras atualizadas.");
+});
+on("btnPixSave", "click", function(){
+  var err = $("pixCfgError");
+  var key = digits($("pixKey").value);
+  if(key && key.length !== 14){ err.textContent = "O CNPJ precisa ter 14 dígitos (só números) ou ficar vazio para Pix de teste."; return; }
+  var name = $("pixName").value.trim();
+  var city = $("pixCity").value.trim();
+  state.pixKey = key;
+  state.pixName = name || "Gal Barber";
+  state.pixCity = city || "Santa Cecília";
+  saveState(state); err.textContent = "";
+  toast(key ? "Dados do Pix salvos. O cliente já recebe o QR válido." : "Dados do Pix salvos. O Pix continua em modo de teste.");
+});
 
 /* ---------------- início ---------------- */
 if($("cfgOwnerWa")) $("cfgOwnerWa").value = state.ownerWhatsApp || OWNER_WHATSAPP;
 renderServices();
 renderClientCalendar();
 updateBadge();
+renderRules();
 
     </script>
   </body>
