@@ -208,6 +208,7 @@
       .btn-wa{ background:var(--wa); border-color:var(--wa); color:#0b2e17; }
       .btn-danger{ background:transparent; border-color:var(--danger); color:var(--danger); }
       .btn-sm{ min-height:40px; padding:8px 14px; font-size:.9rem; border-radius:10px; }
+      .btn-xs{ min-height:34px; padding:6px 12px; font-size:.82rem; border-radius:9px; }
       .btn:disabled{ opacity:.45; }
 
       /* ---------- Pix ---------- */
@@ -269,6 +270,8 @@
       .pill-pend{ background:rgba(224,101,90,.15); color:var(--danger); border:1px solid var(--danger); }
       .pill-new{ background:var(--gold); color:var(--gold-ink); }
       .booking-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+      .booking-actions-sub{ margin-top:8px; }
+      .booking-actions-sub .btn{ flex:1; }
       .stat-grid{ display:grid; gap:10px; }
       @media (min-width:560px){ .stat-grid{ grid-template-columns:1fr 1fr; } }
       .stat{ background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
@@ -1333,27 +1336,27 @@ function renderAdminDayList(){
     div.className = "booking" + (b.status === "aguardando" ? " booking-awaiting" : "");
     var clientWa = "https://wa.me/55" + digits(b.clientPhone) + "?text=" +
       encodeURIComponent("Olá, " + b.clientName + "! Aqui é da Gal Barber, sobre a sua reserva " + b.code + " (" + b.serviceName + ", " + fmtDateShort(b.date) + " às " + b.time + ").");
-    var statusPill = b.status === "aguardando"
-      ? '<span class="pill pill-wait">Aguardando</span>'
-      : '<span class="pill pill-paid">Confirmado</span>';
-    var pixTxt = b.paid
-      ? '<span class="pix-ok">Pix pago</span>'
-      : '<span class="pix-pend">Pix pendente</span>';
+    /* Só o status do Pix no selo: Pago ou Pendente. O aceite aparece
+       pelos botões Aceitar/Recusar (só quando aguardando) e pela borda
+       dourada do cartão. */
+    var pixPill = b.paid
+      ? '<span class="pill pill-paid">Pago</span>'
+      : '<span class="pill pill-pend">Pendente</span>';
     var testTxt = b.isTest ? ' · Teste' : '';
-    var actions = "";
+    var actions = '<div class="booking-actions">';
     if(b.status === "aguardando"){
       actions += '<button class="btn btn-sm btn-gold" data-act="accept" type="button">Aceitar</button>' +
         '<button class="btn btn-sm btn-danger" data-act="refuse" type="button">Recusar</button>';
     }
-    actions += '<a class="btn btn-sm btn-wa" href="' + clientWa + '" target="_blank" rel="noopener">WhatsApp</a>' +
-      '<button class="btn btn-sm btn-danger" data-act="delete" type="button">Excluir</button>';
+    actions += '<button class="btn btn-sm btn-danger" data-act="delete" type="button">Excluir</button></div>';
+    actions += '<div class="booking-actions booking-actions-sub"><a class="btn btn-wa" href="' + clientWa + '" target="_blank" rel="noopener">WhatsApp</a></div>';
     div.innerHTML =
       '<div class="booking-top"><div class="booking-main">' +
         '<div class="booking-line1"><span class="booking-time">' + esc(b.time) + '</span><span class="booking-name">' + esc(b.clientName) + '</span></div>' +
         '<div class="booking-meta">' + esc(b.serviceName) + ' · ' + fmtBRL(b.price) + '</div>' +
-        '<div class="booking-meta booking-sub">' + esc(fmtPhone(b.clientPhone)) + ' · ' + esc(b.code) + ' · ' + pixTxt + testTxt + '</div>' +
-      '</div><div class="pills">' + statusPill + '</div></div>' +
-      '<div class="booking-actions">' + actions + '</div>';
+        '<div class="booking-meta booking-sub">' + esc(fmtPhone(b.clientPhone)) + ' · ' + esc(b.code) + testTxt + '</div>' +
+      '</div><div class="pills">' + pixPill + '</div></div>' +
+      actions;
     var btnAccept = div.querySelector('[data-act="accept"]');
     if(btnAccept) btnAccept.addEventListener("click", function(){
       b.status = "confirmado"; b.isNew = false; saveState(state);
@@ -1495,13 +1498,11 @@ function renderPix(){
     var pixPill = b.paid
       ? '<span class="pill pill-paid">Recebido</span>'
       : '<span class="pill pill-pend">Aguardando confirmação</span>';
-    var statusTxt = b.status === "aguardando" ? "Aguardando aceite" : "Confirmado";
     var testTxt = b.isTest ? " · Teste" : "";
     row.innerHTML =
       '<div class="booking-top"><div>' +
         '<div class="booking-name">' + esc(b.clientName) + ' — ' + fmtBRL(b.price) + '</div>' +
-        '<div class="booking-meta">' + esc(b.serviceName) + ' · ' + fmtDateShort(b.date) + ' às ' + esc(b.time) + ' · ' + esc(b.code) + '</div>' +
-        '<div class="booking-meta">' + statusTxt + testTxt + '</div>' +
+        '<div class="booking-meta">' + esc(b.serviceName) + ' · ' + fmtDateShort(b.date) + ' às ' + esc(b.time) + ' · ' + esc(b.code) + testTxt + '</div>' +
       '</div><div class="pills">' + pixPill + '</div></div>' +
       (b.paid ? "" : '<div class="booking-actions"><button class="btn btn-sm btn-gold" data-act="confirmPix" type="button">Confirmar recebimento</button></div>');
     var btn = row.querySelector('[data-act="confirmPix"]');
