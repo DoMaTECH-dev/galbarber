@@ -222,11 +222,15 @@
       }
 
       /* ---------- confirmação ---------- */
-      .confirm-check{
-        width:64px; height:64px; margin:4px auto 10px; border-radius:50%;
-        background:rgba(127,201,127,.15); border:2px solid var(--ok);
-        color:var(--ok); display:flex; align-items:center; justify-content:center;
+      .confirm-logo{
+        width:104px; height:104px; border-radius:50%; display:block; margin:2px auto 12px;
+        border:3px solid var(--gold); object-fit:cover; box-shadow:0 4px 18px rgba(0,0,0,.45);
       }
+      .confirm-title{
+        text-align:center; font-size:1.7rem; font-weight:800; letter-spacing:.06em;
+        color:var(--gold-strong); text-transform:uppercase; margin:0 0 4px;
+      }
+      .confirm-sub{ text-align:center; color:var(--muted); font-size:.92rem; margin:0 0 12px; }
       .confirm-code{ text-align:center; font-size:1.5rem; font-weight:800; letter-spacing:.12em; color:var(--gold-strong); }
       .summary{ margin-top:14px; border-top:1px solid var(--line); }
       .summary .row{ display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px solid var(--line); }
@@ -417,9 +421,9 @@
         <div class="rule"></div>
       </div>
       <section class="card">
-        <div class="confirm-check" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
+        <img class="confirm-logo" src="images/logo.png" alt="Logotipo Gal Barber">
+        <div class="confirm-title">Confirmado</div>
+        <p class="confirm-sub">Pagamento Pix registrado</p>
         <div class="pix-warn">Seu horário está aguardando a confirmação do barbeiro. Assim que ele confirmar, seu horário estará garantido.</div>
         <p class="muted small" style="text-align:center;margin:0">Código da sua reserva</p>
         <div class="confirm-code" id="confirmCode"></div>
