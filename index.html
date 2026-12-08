@@ -15,7 +15,6 @@
 <div class="wrap">
 <header class="top">
   <div class="brand"><div class="logo"><img src="images/logo.png" alt="Gal Barber"></div><div><h1>GAL BARBER</h1><small>BARBEARIA • AGENDAMENTO</small></div></div>
-  <button class="outline" id="adminOpen">Área administrativa</button>
 </header>
 
 <section class="hero">
@@ -169,7 +168,6 @@ $('bookingForm').addEventListener('submit',e=>{
  if(db){if(lastBookingUnsub)lastBookingUnsub();lastBookingUnsub=db.collection('bookings').doc(appt.id).onSnapshot(doc=>{if(doc.exists&&doc.data().status==='Confirmado'){const s=$('success').querySelector('.confirm-anim strong');if(s)s.textContent='Agendamento confirmado!';const sp=$('success').querySelector('.confirm-anim span');if(sp)sp.textContent='A barbearia confirmou seu horário. Te esperamos!';}})}
  $('success').style.display='block';openGalWhatsApp(appt);$('bookingForm').reset();updateServicePrice();$('selectedTime').value='';selectedDate='';$('dateLabel').textContent='Toque em um dia para escolher a data';renderCal();renderSlots();updateAdmin();
 });
-$('adminOpen').onclick=()=>{const pass=prompt('Senha de demonstração do painel:');if(pass==='1234'){$('adminPanel').style.display='block';updateAdmin();$('adminPanel').scrollIntoView({behavior:'smooth'})}else if(pass!==null)alert('Senha incorreta. Para este teste, use 1234.');};
 $('adminClose').onclick=()=>$('adminPanel').style.display='none';
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');selectedFilter=b.dataset.filter;updateAdmin()});
 $('clearDemo').onclick=()=>{if(confirm('Apagar todos os pedidos salvos neste navegador?')){saveAppointments([]);updateAdmin();renderSlots()}};
