@@ -1,12 +1,13 @@
 # Gal Barber — site de agendamento
 
 Site da barbearia do **Wilian Gal** (@o_galbarber): o cliente agenda
-horário (serviço, barbeiro, dia, hora, nome e WhatsApp) e paga só por Pix.
+horário (serviço, dia, hora, nome e WhatsApp) e confirma pelo WhatsApp
+do Gal. Sem Pix no site — o pagamento é combinado com o Gal no WhatsApp.
 O painel do dono fica em site separado, em `admin/`, com PIN.
 
 ## Páginas
 
-- `index.html` — site do cliente (agendamento + Pix).
+- `index.html` — site do cliente (agendamento pelo WhatsApp).
 - `admin/index.html` — painel do dono (PIN padrão **1234**, trocável em
   Configurações): Agenda, Clientes, Financeiro, Catálogo e Configurações.
 - `images/logo.png` — logotipo da barbearia.
@@ -41,10 +42,13 @@ no console do Firebase** (Firestore > Regras), senão as coleções novas
 
 ## Limites (importante)
 
-- **Pix de teste:** o QR Code e o código copia-e-cola são de demonstração,
-  sem cobrança real. Se o dono configurar o CNPJ em Configurações, o
-  código vira um BR Code Pix real. Para receber de verdade é preciso uma
-  conta num provedor de pagamento Pix.
+- **WhatsApp do Gal:** já configurado em `index.html`, na constante
+  `GAL_WA` = 5549991289378, tirado da bio do Instagram @o_galbarber
+  em 2026-12-08. Se o número mudar, é só trocar nessa constante.
+- **Preços — conferir com o Gal:** os preços no site (`index.html`,
+  R$ 35 / R$ 25 / R$ 55) são diferentes dos serviços no Firestore
+  (Corte de cabelo R$ 50, Barba R$ 35, Corte + Barba R$ 75). Confirmar
+  qual tabela vale antes de apresentar.
 - **Notificações:** a reserva nova dispara notificação do sistema + som
   quando a página do painel (`/admin`) está aberta neste aparelho. Para
   notificação com o app fechado, o aparelho do dono precisa ser inscrito
