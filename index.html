@@ -45,19 +45,7 @@
   </div>
 </section>
 
-<section class="admin" id="adminPanel">
-  <div class="section-title"><div><h3>Painel administrativo</h3><span class="muted">Controle de agendamentos • demonstração</span></div><button class="secondary" id="adminClose">Fechar painel</button></div>
-  <div class="stats">
-    <div class="card stat">Total de pedidos<b id="totalCount">0</b></div>
-    <div class="card stat">Pendentes<b id="pendingCount">0</b></div>
-    <div class="card stat">Confirmados<b id="confirmedCount">0</b></div>
-    <div class="card stat">Finalizados<b id="finishedCount">0</b></div>
-  </div>
-  <div class="card" style="margin-top:12px"><h3>Financeiro</h3><div class="fin-grid"><div><span class="muted">Hoje</span><b id="finToday">R$ 0,00</b><span class="muted" id="finTodayCount">0 cortes</span></div><div><span class="muted">Este mês</span><b id="finMonth">R$ 0,00</b><span class="muted" id="finMonthCount">0 cortes</span></div></div></div>
-  <div class="admin-tabs"><button class="secondary tab active" data-filter="all">Todos</button><button class="secondary tab" data-filter="Pendente">Pendentes</button><button class="secondary tab" data-filter="Confirmado">Confirmados</button><button class="secondary tab" data-filter="Cancelado">Cancelados</button><button class="secondary tab" data-filter="Finalizado">Finalizados</button></div>
-  <div class="card"><div class="section-title" style="margin-top:0"><h3>Agenda</h3><button class="secondary" id="clearDemo">Limpar pedidos de teste</button></div><div id="appointmentList"></div></div>
-  <div class="card" style="margin-top:12px"><h3>Configuração rápida</h3><p class="muted">Horários oferecidos no teste: 09:00 às 18:00, de segunda a sábado. Os horários já solicitados ficam indisponíveis para a mesma data.</p></div>
-</section>
+
 <footer class="footer"><div class="foot-links"><a href="#" data-policy="privacidade">Política de Privacidade</a><span>•</span><a href="#" data-policy="cookies">Política de Cookies</a><span>•</span><a href="#" data-policy="faq">Perguntas Frequentes – LGPD</a></div><div>GAL BARBER • Copyright 2026 — Todos os direitos reservados</div><div>Desenvolvido por <a class="domatech" href="https://wa.me/5549991001798" target="_blank" rel="noopener">DoMaTECH</a></div></footer>
 </div>
 <div class="modal" id="policyModal"><div class="modal-card"><h3 id="policyTitle"></h3><p id="policyText"></p><button class="primary" id="policyClose">Fechar</button></div></div>
@@ -85,9 +73,8 @@ function openGalWhatsApp(a){if(!GAL_WA){alert('WhatsApp do Gal ainda não config
 function normWa(v){const d=String(v||'').replace(/\D/g,'');if(!d||d===PLACEHOLDER_WA)return '';if(d.length===10||d.length===11)return '55'+d;return d}
 try{if(window.firebase&&window.firebaseConfig){firebase.initializeApp(firebaseConfig);db=firebase.firestore()}}catch(e){}
 if(db){
- db.collection('bookings').where('v','==',2).onSnapshot(snap=>{remoteAppts=[];snap.forEach(d=>{const a=d.data();a.id=d.id;remoteAppts.push(a)});renderSlots();renderCal();updateAdmin()},()=>{});
+ db.collection('bookings').where('v','==',2).onSnapshot(snap=>{remoteAppts=[];snap.forEach(d=>{const a=d.data();a.id=d.id;remoteAppts.push(a)});renderSlots();renderCal()},()=>{});
 }
-let selectedFilter='all';
 const $=id=>document.getElementById(id);
 const getAppointments=()=>{const local=JSON.parse(localStorage.getItem(KEY)||'[]');const map={};local.forEach(a=>map[a.id]=a);remoteAppts.forEach(a=>{if(a.v===2)map[a.id]=Object.assign({},map[a.id],a,{remote:true})});return Object.values(map)};
 const saveAppointments=a=>localStorage.setItem(KEY,JSON.stringify(a));
@@ -101,27 +88,6 @@ function renderSlots(){
  times.forEach(t=>{const isBooked=booked.includes(t);const b=document.createElement('button');b.type='button';b.className='slot '+(isBooked?'booked':($('selectedTime').value===t?'selected':'available'));b.textContent=t;b.disabled=isBooked;b.title=isBooked?'Horário indisponível':'Horário disponível';b.onclick=()=>{$('selectedTime').value=t;renderSlots()};$('slots').appendChild(b)});
 }
 function updateServicePrice(){const s=$('service').value;const p=PRICES[s];$('servicePrice').textContent=s?(s+' — R$ '+(p||0).toFixed(2).replace('.',',')):'Selecione um serviço para ver o preço'}
-function updateAdmin(){
- const a=getAppointments();$('totalCount').textContent=a.length;$('pendingCount').textContent=a.filter(x=>x.status==='Pendente').length;$('confirmedCount').textContent=a.filter(x=>x.status==='Confirmado').length;$('finishedCount').textContent=a.filter(x=>x.status==='Finalizado').length;
- const now=new Date();const today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');const month=today.slice(0,7);
- const fin=a.filter(x=>x.status==='Finalizado');
- const tList=fin.filter(x=>x.date===today),mList=fin.filter(x=>x.date.slice(0,7)===month);
- const fmt=v=>'R$ '+v.toFixed(2).replace('.',',');
- $('finToday').textContent=fmt(tList.reduce((s,x)=>s+(PRICES[x.service]||0),0));
- $('finTodayCount').textContent=tList.length+(tList.length===1?' corte':' cortes');
- $('finMonth').textContent=fmt(mList.reduce((s,x)=>s+(PRICES[x.service]||0),0));
- $('finMonthCount').textContent=mList.length+(mList.length===1?' corte':' cortes');
- const list=a.filter(x=>selectedFilter==='all'||x.status===selectedFilter).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
- $('appointmentList').innerHTML='';
- if(!list.length){$('appointmentList').innerHTML='<div class="empty">Nenhum agendamento nesta categoria.</div>';return}
- list.forEach(x=>{const el=document.createElement('div');el.className='appt';const info=document.createElement('div');const date=x.date.split('-').reverse().join('/');info.innerHTML='<strong>'+escapeHtml(x.name)+'</strong><small>'+date+' às '+x.time+' • '+escapeHtml(x.service)+'</small><small>WhatsApp: '+escapeHtml(x.phone)+'</small>';const right=document.createElement('div');right.className='actions';const badge=document.createElement('span');badge.className='status'+(x.status==='Cancelado'?' cancel':x.status==='Confirmado'?' conf':x.status==='Finalizado'?' done':'');badge.textContent=x.status;right.appendChild(badge);
- if(x.status==='Pendente'){right.appendChild(actionButton('Autorizar','primary',()=>changeStatus(x.id,'Confirmado')));right.appendChild(actionButton('Cancelar','secondary',()=>changeStatus(x.id,'Cancelado')))}
- if(x.status==='Confirmado'){right.appendChild(actionButton('Finalizar','primary',()=>changeStatus(x.id,'Finalizado')));right.appendChild(actionButton('Cancelar','secondary',()=>changeStatus(x.id,'Cancelado')))}
- el.append(info,right);$('appointmentList').appendChild(el)});
-}
-function actionButton(label,cls,fn){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b}
-function changeStatus(id,status){const list=getAppointments().map(a=>a.id===id?{...a,status}:a);saveAppointments(list);const ch=list.find(a=>a.id===id);if(db&&ch&&ch.remote){db.collection('bookings').doc(id).set(Object.assign({},ch,{v:2}),{merge:true}).catch(()=>{})}if(status==='Confirmado'&&ch&&ch.phone){const num=normWa(ch.phone);if(num){const date=ch.date.split('-').reverse().join('/');const msg='Olá, '+ch.name+'! Seu horário na Gal Barber foi autorizado: '+ch.service+' no dia '+date+' às '+ch.time+'. Te esperamos!';try{window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank')}catch(e){}}}updateAdmin();renderSlots()}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const monthNames=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const weekNames=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 let calView=new Date();calView.setDate(1);
@@ -166,11 +132,8 @@ $('bookingForm').addEventListener('submit',e=>{
  saveAppointments(a);
  if(db){db.collection('bookings').doc(appt.id).set(Object.assign({},appt,{createdAt:firebase.firestore.FieldValue.serverTimestamp()})).catch(()=>{})}
  if(db){if(lastBookingUnsub)lastBookingUnsub();lastBookingUnsub=db.collection('bookings').doc(appt.id).onSnapshot(doc=>{if(doc.exists&&doc.data().status==='Confirmado'){const s=$('success').querySelector('.confirm-anim strong');if(s)s.textContent='Agendamento confirmado!';const sp=$('success').querySelector('.confirm-anim span');if(sp)sp.textContent='A barbearia confirmou seu horário. Te esperamos!';}})}
- $('success').style.display='block';openGalWhatsApp(appt);$('bookingForm').reset();updateServicePrice();$('selectedTime').value='';selectedDate='';$('dateLabel').textContent='Toque em um dia para escolher a data';renderCal();renderSlots();updateAdmin();
+ $('success').style.display='block';openGalWhatsApp(appt);$('bookingForm').reset();updateServicePrice();$('selectedTime').value='';selectedDate='';$('dateLabel').textContent='Toque em um dia para escolher a data';renderCal();renderSlots();
 });
-$('adminClose').onclick=()=>$('adminPanel').style.display='none';
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');selectedFilter=b.dataset.filter;updateAdmin()});
-$('clearDemo').onclick=()=>{if(confirm('Apagar todos os pedidos salvos neste navegador?')){saveAppointments([]);updateAdmin();renderSlots()}};
 const policies={
  privacidade:{t:'Política de Privacidade',x:'Seus dados (nome e WhatsApp) são usados somente para registrar e confirmar seu agendamento na Gal Barber. Não compartilhamos seus dados com terceiros. Você pode pedir a exclusão dos seus dados a qualquer momento, falando com a barbearia.'},
  cookies:{t:'Política de Cookies',x:'Este site usa apenas o armazenamento local do seu navegador para guardar os agendamentos feitos neste aparelho. Não usamos cookies de rastreamento nem de publicidade.'},
