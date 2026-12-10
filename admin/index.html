@@ -40,13 +40,15 @@ body:not(.login-bg) .loginStage{display:none}
 .loginCard .loginSub{margin:0 auto;max-width:315px;font-size:12.5px;line-height:1.65;color:#b3a68f}
 .loginStage form{margin-top:25px;text-align:left}
 .loginField{display:block;margin-bottom:14px}
-.loginField>label{display:block;font-size:9.5px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;color:#c9bda6;margin-bottom:7px}
-.loginInput{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-radius:11px;border:1px solid rgba(217,179,106,.22);background:rgba(255,255,255,.045);transition:border-color .18s,box-shadow .18s,background .18s}
-.loginInput:focus-within{border-color:rgba(217,179,106,.75);box-shadow:0 0 0 4px rgba(217,179,106,.1);background:rgba(255,255,255,.07)}
+.loginField>label{display:block;font-size:9.5px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;color:#c9bda6;margin-bottom:7px;transition:color .18s}
+.loginField:focus-within>label{color:#d9b36a}
+.loginInput{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border:0;border-radius:0;background:transparent}
+.loginInput:focus-within{background:transparent;box-shadow:none}
 .loginInput>svg{width:17px;height:17px;flex:none;color:#9d8a68}
+.loginInput:focus-within>svg{color:#d9b36a}
 .loginInput input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:#f7f1e4;font:500 14px 'Manrope',Arial,sans-serif}
 .loginInput input::placeholder{color:#7e725e}
-.loginInput input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #1a150d inset;-webkit-text-fill-color:#f7f1e4}
+.loginInput input:-webkit-autofill,.loginInput input:-webkit-autofill:hover,.loginInput input:-webkit-autofill:focus,.loginInput input:-webkit-autofill:active{-webkit-box-shadow:none!important;background-color:transparent!important;background-image:none!important;-webkit-text-fill-color:#f7f1e4}
 .passToggle{display:grid;place-items:center;width:32px;height:32px;flex:none;padding:0;border:0;border-radius:8px;background:transparent;color:#9d8a68;box-shadow:none}
 .passToggle:hover{background:rgba(217,179,106,.12);color:#d9b36a;filter:none}
 .passToggle svg{width:17px;height:17px}
