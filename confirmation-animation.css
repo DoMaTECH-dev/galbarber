@@ -1,0 +1,80 @@
+.confirm-anim .pole {
+  animation: none;
+}
+
+.scissors-pass {
+  position: fixed;
+  z-index: 201;
+  top: 50%;
+  left: 0;
+  width: 76px;
+  height: 40px;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgba(34, 28, 16, .3));
+}
+
+.scissors-pass svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scissors-handle {
+  fill: #f7f3e8;
+  stroke: #72695c;
+  stroke-width: 4;
+}
+
+.scissors-blade {
+  fill: none;
+  stroke: #72695c;
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 35px 20px;
+}
+
+.scissors-pivot {
+  fill: #d6ad62;
+  stroke: #72695c;
+  stroke-width: 2;
+}
+
+#success.open + .scissors-pass {
+  animation: scissors-pass 1.25s cubic-bezier(.35, .02, .55, 1) .08s 1 both;
+}
+
+#success.open + .scissors-pass .scissors-blade-top {
+  animation: snip-top .14s ease-in-out .22s 7 alternate both;
+}
+
+#success.open + .scissors-pass .scissors-blade-bottom {
+  animation: snip-bottom .14s ease-in-out .22s 7 alternate both;
+}
+
+@keyframes scissors-pass {
+  0% {
+    opacity: 0;
+    transform: translate(-86px, calc(50vh + 50px)) rotate(-18deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(4vw, 0) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(calc(100vw + 90px), 0) rotate(0);
+  }
+}
+
+@keyframes snip-top {
+  from { transform: rotate(-13deg); }
+  to { transform: rotate(0); }
+}
+
+@keyframes snip-bottom {
+  from { transform: rotate(13deg); }
+  to { transform: rotate(0); }
+}
