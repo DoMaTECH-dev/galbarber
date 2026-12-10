@@ -10,7 +10,7 @@
     <div class="entry-intro__sweep"></div>
     <div class="entry-intro__pole entry-intro__pole--left" aria-hidden="true"><div class="entry-intro__stripes"></div></div>
     <div class="entry-intro__pole entry-intro__pole--right" aria-hidden="true"><div class="entry-intro__stripes"></div></div>
-    <div class="entry-intro__title"><img class="entry-intro__logo" src="${logoUrl}" alt=""><h1>Gal Barber</h1><hr><p>Barbearia • Desde 2024</p></div>
+    <div class="entry-intro__title"><img class="entry-intro__logo" src="${logoUrl}" alt=""><h1>Gal Barber</h1><p>Barbearia • Desde 2024</p></div>
   `;
   document.body.classList.add('entry-animation-active');
   document.body.prepend(intro);

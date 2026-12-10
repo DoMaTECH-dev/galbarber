@@ -27,7 +27,6 @@ body.customer-page .footer .domatech{color:#8fd19a}
 .entry-intro__logo{display:block;width:clamp(72px,10vw,128px);aspect-ratio:1;margin:0 auto 16px;border:2px solid rgba(212,168,75,.8);border-radius:50%;object-fit:cover;box-shadow:0 0 0 6px rgba(212,168,75,.1),0 0 30px rgba(212,168,75,.25)}
 .entry-intro__title h1{margin:0;font-size:clamp(28px,6vw,72px);font-weight:400;text-shadow:0 0 30px rgba(212,168,75,.5);animation:entry-glow 4s ease-in-out infinite alternate}
 .entry-intro__title p{margin:.8em 0 0;font-size:clamp(11px,1.6vw,18px);letter-spacing:.4em;color:#a98a4a}
-.entry-intro__title hr{width:min(240px,40vw);height:1px;margin:1.2em auto 0;border:0;background:linear-gradient(90deg,transparent,#d4a84b,transparent)}
 @keyframes entry-glow{from{opacity:.8}to{opacity:1}}
 @media(max-width:540px){.entry-intro__pole{width:24px;height:58vh;border-width:2px}.entry-intro__pole--left{left:2vw}.entry-intro__pole--right{right:2vw}.entry-intro__title{padding:24px 42px;letter-spacing:.2em}.entry-intro__title p{letter-spacing:.25em}}
 @media(min-width:721px) and (max-width:1319px){body.customer-page .wrap{padding-left:max(64px,9.5vw);padding-right:max(64px,9.5vw)}}
