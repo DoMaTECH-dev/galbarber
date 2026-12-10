@@ -1,0 +1,226 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 280px;
+  min-height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 42%, #21170d 0, #100d0b 48%, #080707 100%);
+  color: #221c10;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.notice {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(7, 5, 3, .78);
+}
+
+.notice.open {
+  display: flex;
+}
+
+.success-card {
+  width: min(440px, 100%);
+  padding: 24px;
+  border: 1px solid #bcdcc4;
+  border-radius: 16px;
+  background: #e7f4ea;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, .45);
+}
+
+.confirm-anim {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.checkmark {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+
+.ck-circle {
+  fill: none;
+  stroke: #8a6d1f;
+  stroke-width: 3;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: draw .6s ease-out forwards;
+}
+
+.ck-check {
+  fill: none;
+  stroke: #3fa66b;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: draw .4s .55s ease-out forwards;
+}
+
+.message {
+  min-width: 0;
+}
+
+.message strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #1d5c30;
+  font-size: 17px;
+}
+
+.message span {
+  display: block;
+  color: #47604e;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.close-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+  border: 1px solid #d5dacd;
+  border-radius: 9px;
+  background: #f5f1e8;
+  color: #221c10;
+  font: 700 15px Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+
+.close-button:hover,
+.replay-button:hover {
+  filter: brightness(1.06);
+}
+
+.close-button:focus-visible,
+.replay-button:focus-visible {
+  outline: 3px solid #8a6d1f;
+  outline-offset: 3px;
+}
+
+.scissors-pass {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  z-index: 201;
+  width: 76px;
+  height: 40px;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgba(34, 28, 16, .3));
+}
+
+.scissors-pass svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scissors-handle {
+  fill: #f7f3e8;
+  stroke: #72695c;
+  stroke-width: 4;
+}
+
+.scissors-blade {
+  fill: none;
+  stroke: #72695c;
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 35px 20px;
+}
+
+.scissors-pivot {
+  fill: #d6ad62;
+  stroke: #72695c;
+  stroke-width: 2;
+}
+
+#success.open + .scissors-pass {
+  animation: scissors-pass 2.8s cubic-bezier(.35, .02, .55, 1) .08s 1 both;
+}
+
+#success.open + .scissors-pass .scissors-blade-top {
+  animation: snip-top .22s ease-in-out .48s 10 alternate both;
+}
+
+#success.open + .scissors-pass .scissors-blade-bottom {
+  animation: snip-bottom .22s ease-in-out .48s 10 alternate both;
+}
+
+.replay-button {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 300;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 24px;
+  background: #d6ad62;
+  color: #17120a;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .35);
+  font: 700 14px Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+
+.preview-note {
+  position: fixed;
+  right: 0;
+  bottom: 12px;
+  left: 0;
+  z-index: 300;
+  margin: 0;
+  color: #e3dac7;
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+@keyframes scissors-pass {
+  0% {
+    opacity: 0;
+    transform: translate(-86px, calc(50vh + 50px)) rotate(-18deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(4vw, 0) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(calc(100vw + 90px), 0) rotate(0);
+  }
+}
+
+@keyframes snip-top {
+  from { transform: rotate(-13deg); }
+  to { transform: rotate(0); }
+}
+
+@keyframes snip-bottom {
+  from { transform: rotate(13deg); }
+  to { transform: rotate(0); }
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 480px) {
+  .success-card {
+    padding: 20px;
+  }
+}
