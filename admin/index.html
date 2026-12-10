@@ -95,9 +95,8 @@ body:not(.login-bg) .loginStage{display:none}
   .loginSubmit{height:46px;font-size:12px}
   .loginSecure{font-size:8.5px;margin-top:14px}
   .loginFoot{font-size:8px;margin-top:13px;padding-top:11px}
-  body.login-bg .pole{width:22px;height:58vh;border-width:2px}
-  body.login-bg .pole.l{left:max(8px,env(safe-area-inset-left,0px))}
-  body.login-bg .pole.r{right:max(8px,env(safe-area-inset-right,0px))}
+  body.login-bg .pole,
+  body.login-bg .entry-intro__pole{display:none}
 }
 @media(max-width:380px){
   .loginWrap{padding-right:40px;padding-left:40px}
