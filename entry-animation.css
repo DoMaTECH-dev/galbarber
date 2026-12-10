@@ -5,6 +5,7 @@ body.customer-page .top{border-bottom-color:#57452a}
 body.customer-page .brand h1,body.customer-page .hero h2,body.customer-page .section-title h3{color:#f5f1e8}
 body.customer-page .brand small{color:#d6ad62}
 body.customer-page .hero p{color:#d6c9af}
+body.customer-page .hero{grid-template-columns:1fr}
 body.customer-page .section-title .muted,body.customer-page .montage-credit{color:#cbbd8f}
 body.customer-page .footer{color:#b3a37a;border-top-color:#3a2f1d}
 body.customer-page .footer .domatech{color:#8fd19a}
