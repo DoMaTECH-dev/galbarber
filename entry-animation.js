@@ -3,13 +3,14 @@
   intro.className = 'entry-intro';
   intro.setAttribute('role', 'status');
   intro.setAttribute('aria-label', 'Abertura Gal Barber');
+  const logoUrl = new URL('images/logo-hero.png', document.currentScript.src).href;
   intro.innerHTML = `
     <div class="entry-intro__background"></div>
     <canvas class="entry-intro__canvas" aria-hidden="true"></canvas>
     <div class="entry-intro__sweep"></div>
     <div class="entry-intro__pole entry-intro__pole--left" aria-hidden="true"><div class="entry-intro__stripes"></div></div>
     <div class="entry-intro__pole entry-intro__pole--right" aria-hidden="true"><div class="entry-intro__stripes"></div></div>
-    <div class="entry-intro__title"><h1>Gal Barber</h1><hr><p>Barbearia • Desde 2024</p></div>
+    <div class="entry-intro__title"><img class="entry-intro__logo" src="${logoUrl}" alt=""><h1>Gal Barber</h1><hr><p>Barbearia • Desde 2024</p></div>
   `;
   document.body.classList.add('entry-animation-active');
   document.body.prepend(intro);
@@ -89,5 +90,5 @@
       intro.remove();
       document.body.classList.remove('entry-animation-active');
     }, 650);
-  }, reducedMotion ? 700 : 3000);
+  }, 1050);
 })();

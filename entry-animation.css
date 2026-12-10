@@ -24,6 +24,7 @@ body.customer-page .footer .domatech{color:#8fd19a}
 @keyframes entry-spin{from{transform:translateY(0)}to{transform:translateY(113px)}}
 .entry-intro__pole:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.35) 30%,transparent 55%,rgba(0,0,0,.6))}
 .entry-intro__title{position:relative;z-index:3;padding:24px;text-align:center;color:#d4a84b;letter-spacing:.3em;text-transform:uppercase}
+.entry-intro__logo{display:block;width:clamp(72px,10vw,128px);aspect-ratio:1;margin:0 auto 16px;border:2px solid rgba(212,168,75,.8);border-radius:50%;object-fit:cover;box-shadow:0 0 0 6px rgba(212,168,75,.1),0 0 30px rgba(212,168,75,.25)}
 .entry-intro__title h1{margin:0;font-size:clamp(28px,6vw,72px);font-weight:400;text-shadow:0 0 30px rgba(212,168,75,.5);animation:entry-glow 4s ease-in-out infinite alternate}
 .entry-intro__title p{margin:.8em 0 0;font-size:clamp(11px,1.6vw,18px);letter-spacing:.4em;color:#a98a4a}
 .entry-intro__title hr{width:min(240px,40vw);height:1px;margin:1.2em auto 0;border:0;background:linear-gradient(90deg,transparent,#d4a84b,transparent)}
