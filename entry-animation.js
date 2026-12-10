@@ -17,7 +17,6 @@
 
   const canvas = intro.querySelector('.entry-intro__canvas');
   const context = canvas.getContext('2d');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const particles = [];
   let width = 0;
   let height = 0;
@@ -62,7 +61,7 @@
     frame = window.requestAnimationFrame(animate);
   }
 
-  if (context && !reducedMotion) {
+  if (context) {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
     frame = window.requestAnimationFrame(animate);
