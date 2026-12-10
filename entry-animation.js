@@ -77,6 +77,7 @@
       const title = intro.querySelector('.entry-intro__title');
       window.setTimeout(() => {
         if (title) title.remove();
+        intro.classList.add('entry-intro--background-ready');
       }, 650);
       return;
     }
