@@ -31,4 +31,4 @@ body.customer-page .footer .domatech{color:#8fd19a}
 @media(max-width:540px){.entry-intro__pole{width:24px;height:58vh;border-width:2px}.entry-intro__pole--left{left:2vw}.entry-intro__pole--right{right:2vw}.entry-intro__title{padding:24px 42px;letter-spacing:.2em}.entry-intro__title p{letter-spacing:.25em}}
 @media(min-width:721px) and (max-width:1319px){body.customer-page .wrap{padding-left:max(64px,9.5vw);padding-right:max(64px,9.5vw)}}
 @media(max-width:720px){.entry-intro--persistent .entry-intro__pole{display:none}}
-@media(prefers-reduced-motion:reduce){.entry-intro__background,.entry-intro__sweep,.entry-intro__stripes,.entry-intro__title h1{animation:none}}
+@media(prefers-reduced-motion:reduce){.entry-intro__background,.entry-intro__sweep,.entry-intro__title h1{animation:none}}
