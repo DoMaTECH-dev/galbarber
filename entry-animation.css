@@ -12,6 +12,15 @@ body.customer-page .footer .domatech{color:#8fd19a}
 body.customer-page .card{color:var(--text)}
 body.customer-page .barber-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:4px 0 0;border-radius:18px;overflow:hidden}
 body.customer-page .barber-gallery img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+body.customer-page .cal-day.available{background:#e2f0e5;color:#1d5c30;border-color:#3fa66b}
+body.customer-page .cal-day.sel{background:#e2f0e5;color:#1d5c30;border:2px solid #1d5c30}
+body.customer-page .cal-day.today{border-color:#1d5c30}
+body.customer-page .cal-day.full{background:#c0392b!important;color:#fff!important;border-color:#c0392b!important;opacity:1}
+body.customer-page #dateLabel:empty{display:none}
+body.customer-page #success{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;overflow:auto;margin:0;padding:20px;border:0;border-radius:0;background:rgba(7,5,3,.78);color:#1d5c30}
+body.customer-page #success.open{display:flex}
+body.customer-page #success .success-card{position:relative;width:min(440px,100%);padding:24px;border:1px solid #bcdcc4;border-radius:16px;background:#e7f4ea;box-shadow:0 16px 50px rgba(0,0,0,.45);overflow:hidden}
+body.customer-page #success .success-close{width:100%;margin-top:18px}
 .entry-intro{position:fixed;inset:0;z-index:9999;isolation:isolate;display:grid;place-items:center;overflow:hidden;background:#0b0907;color:#d4a84b;font-family:Georgia,"Times New Roman",serif;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
 .entry-intro--leaving{opacity:0;visibility:hidden;pointer-events:none}
 .entry-intro--persistent{z-index:0;pointer-events:none}
