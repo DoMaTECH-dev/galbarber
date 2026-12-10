@@ -5,23 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0907">
   <title>Prévia — Confirmado | Gal Barber</title>
-  <link rel="stylesheet" href="./preview.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@500;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./preview.css?v=20261210-5">
 </head>
 <body>
   <main aria-label="Prévia da confirmação de agendamento">
     <section class="notice open" id="success" role="dialog" aria-modal="true" aria-labelledby="successTitle">
-      <div class="success-card">
-        <div class="confirm-anim">
-          <svg class="checkmark" viewBox="0 0 52 52" aria-hidden="true">
-            <circle class="ck-circle" cx="26" cy="26" r="24"/>
-            <path class="ck-check" d="M14 27l8 8 16-16"/>
+      <div class="confirm-wrap">
+        <div class="stage play" id="successStage">
+          <svg class="draw-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="ring" cx="50" cy="50" r="45"/>
+            <path class="tick" d="M31 53 L45 66 L71 37"/>
           </svg>
-          <div class="message">
-            <strong id="successTitle">Confirmado!</strong>
-            <span>Agora confirme no WhatsApp do Gal — ele responde por lá e combina o pagamento.</span>
-          </div>
+          <div class="b-title" id="successTitle">Confirmado!</div>
+          <div class="b-sub" id="successSub">Corte · Sábado · 10:00</div>
         </div>
-        <button class="close-button" id="closePreview" type="button">Fechar</button>
+        <div class="card-actions">
+          <button class="close-btn" id="closePreview" type="button">Fechar</button>
+        </div>
       </div>
     </section>
     <button class="replay-button" id="replayAnimation" type="button" aria-label="Repetir animação">
@@ -31,13 +34,14 @@
   </main>
   <script>
     const success = document.getElementById('success');
+    const stage = document.getElementById('successStage');
 
     document.getElementById('replayAnimation').addEventListener('click', () => {
-      success.classList.remove('open');
-      success.setAttribute('aria-hidden', 'true');
-      void success.offsetWidth;
       success.classList.add('open');
       success.setAttribute('aria-hidden', 'false');
+      stage.classList.remove('play');
+      void stage.offsetWidth;
+      stage.classList.add('play');
     });
 
     document.getElementById('closePreview').addEventListener('click', () => {
