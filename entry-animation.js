@@ -90,5 +90,5 @@
       intro.remove();
       document.body.classList.remove('entry-animation-active');
     }, 650);
-  }, 1050);
+  }, 1350);
 })();
