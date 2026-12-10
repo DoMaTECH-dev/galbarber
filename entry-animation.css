@@ -8,6 +8,9 @@ body.customer-page .hero p{color:#d6c9af}
 body.customer-page .section-title .muted,body.customer-page .montage-credit{color:#cbbd8f}
 body.customer-page .footer{color:#b3a37a;border-top-color:#3a2f1d}
 body.customer-page .footer .domatech{color:#8fd19a}
+body.customer-page .card{color:var(--text)}
+body.customer-page .barber-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:4px 0 0;border-radius:18px;overflow:hidden}
+body.customer-page .barber-gallery img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .entry-intro{position:fixed;inset:0;z-index:9999;isolation:isolate;display:grid;place-items:center;overflow:hidden;background:#0b0907;color:#d4a84b;font-family:Georgia,"Times New Roman",serif;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
 .entry-intro--leaving{opacity:0;visibility:hidden;pointer-events:none}
 .entry-intro--persistent{z-index:0;pointer-events:none}
