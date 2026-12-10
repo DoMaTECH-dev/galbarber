@@ -67,6 +67,8 @@
     frame = window.requestAnimationFrame(animate);
   }
 
+  const introDelay = window.matchMedia('(max-width: 720px)').matches ? 2350 : 1350;
+
   window.setTimeout(() => {
     if (document.body.classList.contains('customer-page')) {
       intro.classList.add('entry-intro--persistent');
@@ -90,5 +92,5 @@
       intro.remove();
       document.body.classList.remove('entry-animation-active');
     }, 650);
-  }, 1350);
+  }, introDelay);
 })();
