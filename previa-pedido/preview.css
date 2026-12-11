@@ -67,8 +67,9 @@ body {
   stroke-width: 6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 60;
-  stroke-dashoffset: 60;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
 }
 
 .stage.play .ring {
@@ -76,7 +77,9 @@ body {
 }
 
 .stage.play .tick {
-  animation: drawTick .45s ease .55s forwards;
+  animation:
+    tickIn .55s cubic-bezier(.2, 1.3, .4, 1) .55s both,
+    tickPulse .45s ease-in-out 1.35s 1;
 }
 
 .b-title {
@@ -91,22 +94,8 @@ body {
   opacity: 0;
 }
 
-.b-sub {
-  font-family: Manrope, system-ui, sans-serif;
-  font-weight: 600;
-  font-size: .82rem;
-  color: #b8b0a0;
-  margin-top: 7px;
-  text-align: center;
-  opacity: 0;
-}
-
 .stage.play .b-title {
   animation: fadeUp .5s ease .95s forwards;
-}
-
-.stage.play .b-sub {
-  animation: fadeUp .5s ease 1.1s forwards;
 }
 
 .card-actions {
@@ -150,25 +139,19 @@ body {
   background: rgba(28, 21, 13, .92);
 }
 
-.preview-note {
-  position: fixed;
-  bottom: 14px;
-  left: 50%;
-  z-index: 300;
-  margin: 0;
-  transform: translateX(-50%);
-  color: rgba(255, 255, 255, .45);
-  font-size: 11px;
-  text-align: center;
-  white-space: nowrap;
-}
-
 @keyframes drawRing {
   to { stroke-dashoffset: 0; }
 }
 
-@keyframes drawTick {
-  to { stroke-dashoffset: 0; }
+@keyframes tickIn {
+  0% { opacity: 0; transform: scale(.05); }
+  72% { opacity: 1; transform: scale(1.28); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes tickPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.28); }
 }
 
 @keyframes fadeUp {
@@ -179,18 +162,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .stage.play .ring,
   .stage.play .tick,
-  .stage.play .b-title,
-  .stage.play .b-sub {
+  .stage.play .b-title {
     animation-duration: .01s;
     animation-delay: 0s;
   }
 }
-
 @media (max-width: 480px) {
-  .preview-note {
-    font-size: 10px;
-  }
-
   .replay-button {
     right: 12px;
     top: 12px;

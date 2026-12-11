@@ -10,6 +10,8 @@ O painel do dono fica em site separado, em `admin/`, com PIN.
 - `index.html` — site do cliente (agendamento pelo WhatsApp).
 - `admin/index.html` — painel do dono (PIN padrão **1234**, trocável em
   Configurações): Agenda, Clientes, Financeiro, Catálogo e Configurações.
+- `previa-pedido/` — prévia compartilhável da confirmação, sem registrar
+  agendamentos: https://DoMaTECH-dev.github.io/galbarber/previa-pedido/
 - `entry-animation.css` e `entry-animation.js` — abertura animada antes do
   site do cliente e do painel; no agendamento, o fundo animado continua ativo.
 - `images/logo.png` — logotipo da barbearia.
