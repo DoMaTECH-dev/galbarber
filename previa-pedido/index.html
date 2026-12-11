@@ -4,24 +4,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0907">
-  <title>Prévia — Pedido registrado | Gal Barber</title>
+  <title>Prévia — Agendamento | Gal Barber</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@500;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./preview.css?v=20261210-6">
+  <link rel="stylesheet" href="./preview.css?v=20261211-1">
 </head>
 <body>
-  <main aria-label="Prévia da confirmação de agendamento">
-    <section class="notice open" id="success" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+  <main aria-label="Prévia do agendamento">
+    <section class="booking-demo" id="bookingDemo">
+      <h1>Agende seu horário</h1>
+      <p class="demo-sub">Escolha o serviço, o dia e a hora — a confirmação aparece com a animação.</p>
+      <form id="demoForm">
+        <label class="field">
+          <span>Nome</span>
+          <input name="name" type="text" autocomplete="name" required>
+        </label>
+        <label class="field">
+          <span>WhatsApp</span>
+          <input name="phone" type="tel" autocomplete="tel" placeholder="(49) 99999-9999" required>
+        </label>
+        <label class="field">
+          <span>Serviço</span>
+          <select name="service" required>
+            <option value="Corte tradicional">Corte tradicional — R$ 35</option>
+            <option value="Barba">Barba — R$ 25</option>
+            <option value="Corte + barba">Corte + barba — R$ 55</option>
+          </select>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Data</span>
+            <input name="date" id="demoDate" type="date" required>
+          </label>
+          <label class="field">
+            <span>Horário</span>
+            <select name="time" required>
+              <option value="09:00">09:00</option>
+              <option value="09:30">09:30</option>
+              <option value="10:00">10:00</option>
+              <option value="10:30">10:30</option>
+              <option value="11:00">11:00</option>
+              <option value="11:30">11:30</option>
+              <option value="13:00">13:00</option>
+              <option value="13:30">13:30</option>
+              <option value="14:00">14:00</option>
+              <option value="14:30">14:30</option>
+              <option value="15:00">15:00</option>
+              <option value="15:30">15:30</option>
+              <option value="16:00">16:00</option>
+              <option value="16:30">16:30</option>
+              <option value="17:00">17:00</option>
+              <option value="17:30">17:30</option>
+            </select>
+          </label>
+        </div>
+        <button class="submit-btn" type="submit">Agendar</button>
+      </form>
+    </section>
+    <section class="notice" id="success" role="dialog" aria-modal="true" aria-labelledby="successTitle" aria-hidden="true">
       <div class="confirm-wrap">
-        <div class="stage play" id="successStage">
+        <div class="stage" id="successStage">
           <svg class="draw-svg" viewBox="0 0 100 100" aria-hidden="true">
             <circle class="ring" cx="50" cy="50" r="45"/>
             <path class="tick" d="M31 53 L45 66 L71 37"/>
           </svg>
-          <div class="b-title" id="successTitle">Pedido registrado!</div>
+          <div class="b-title" id="successTitle">Confirmado!</div>
+          <div class="b-sub" id="successSub">Corte · Sábado · 10:00</div>
         </div>
         <div class="card-actions">
+          <button class="wa-btn" id="newBooking" type="button">Novo agendamento</button>
           <button class="close-btn" id="closePreview" type="button">Fechar</button>
         </div>
       </div>
@@ -29,22 +81,63 @@
     <button class="replay-button" id="replayAnimation" type="button" aria-label="Repetir animação">
       ↻ Repetir animação
     </button>
+    <p class="preview-note">Prévia visual — não registra agendamentos.</p>
   </main>
   <script>
     const success = document.getElementById('success');
     const stage = document.getElementById('successStage');
+    const form = document.getElementById('demoForm');
+    const dateInput = document.getElementById('demoDate');
+    const weekNames = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+    let lastSummary = 'Corte · Sábado · 10:00';
 
-    document.getElementById('replayAnimation').addEventListener('click', () => {
-      success.classList.add('open');
-      success.setAttribute('aria-hidden', 'false');
+    dateInput.min = new Date().toISOString().slice(0, 10);
+
+    function playStage() {
       stage.classList.remove('play');
       void stage.offsetWidth;
       stage.classList.add('play');
-    });
+    }
 
-    document.getElementById('closePreview').addEventListener('click', () => {
+    function showSuccess(summary) {
+      lastSummary = summary;
+      document.getElementById('successSub').textContent = summary;
+      success.classList.add('open');
+      success.setAttribute('aria-hidden', 'false');
+      playStage();
+    }
+
+    function closeSuccess() {
       success.classList.remove('open');
       success.setAttribute('aria-hidden', 'true');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const service = data.get('service');
+      const date = data.get('date');
+      const time = data.get('time');
+      const dt = new Date(date + 'T12:00:00');
+      if (dt.getDay() === 0) {
+        alert('Domingo a barbearia está fechada. Escolha outro dia.');
+        return;
+      }
+      const wd = weekNames[dt.getDay()];
+      showSuccess(service + ' · ' + wd.charAt(0).toUpperCase() + wd.slice(1) + ' · ' + time);
+    });
+
+    document.getElementById('replayAnimation').addEventListener('click', () => {
+      showSuccess(lastSummary);
+    });
+
+    document.getElementById('closePreview').addEventListener('click', closeSuccess);
+
+    document.getElementById('newBooking').addEventListener('click', () => {
+      closeSuccess();
+      form.reset();
+      dateInput.min = new Date().toISOString().slice(0, 10);
+      form.querySelector('input[name="name"]').focus();
     });
   </script>
 </body>
