@@ -8,8 +8,6 @@
     <div class="entry-intro__background"></div>
     <canvas class="entry-intro__canvas" aria-hidden="true"></canvas>
     <div class="entry-intro__sweep"></div>
-    <div class="entry-intro__pole entry-intro__pole--left" aria-hidden="true"><div class="entry-intro__stripes"></div></div>
-    <div class="entry-intro__pole entry-intro__pole--right" aria-hidden="true"><div class="entry-intro__stripes"></div></div>
     <div class="entry-intro__title"><img class="entry-intro__logo" src="${logoUrl}" alt=""><h1>Gal Barber</h1><p>Since 2022</p></div>
   `;
   document.body.classList.add('entry-animation-active');
@@ -79,7 +77,6 @@
       const title = intro.querySelector('.entry-intro__title');
       window.setTimeout(() => {
         if (title) title.remove();
-        intro.classList.add('entry-intro--background-ready');
       }, 650);
       return;
     }
