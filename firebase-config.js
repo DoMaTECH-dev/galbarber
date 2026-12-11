@@ -8,3 +8,4 @@ const firebaseConfig = {
   messagingSenderId: "480833453246",
   appId: "1:480833453246:web:ef2d7a7ff4cc045c89b2ef"
 };
+window.firebaseConfig = firebaseConfig;
