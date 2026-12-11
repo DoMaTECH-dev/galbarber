@@ -29,6 +29,13 @@
 @keyframes drawRing{to{stroke-dashoffset:0}}
 @keyframes drawTick{to{stroke-dashoffset:0}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.confirm-wrap .b-sub[hidden]{display:none}
+.confirm-wrap .draw-svg .tick{stroke-dasharray:none;stroke-dashoffset:0;transform-box:fill-box;transform-origin:center;opacity:0}
+.confirm-wrap .stage.play .tick{animation:tickIn .55s cubic-bezier(.2,1.3,.4,1) .55s both,tickPulse .45s ease-in-out 1.35s 1}
+.confirm-wrap .stage.play .b-title{animation:fadeUp .5s ease .95s forwards}
+@keyframes tickIn{0%{opacity:0;transform:scale(.05)}72%{opacity:1;transform:scale(1.28)}100%{opacity:1;transform:scale(1)}}
+@keyframes tickPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+@media (prefers-reduced-motion:reduce){.confirm-wrap .stage.play .ring,.confirm-wrap .stage.play .tick,.confirm-wrap .stage.play .b-title{animation-duration:.01ms;animation-delay:0s}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,8 +92,8 @@
           <div class="confirm-wrap">
             <div class="stage" id="successStage">
               <svg class="draw-svg" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="45"/><path class="tick" d="M31 53 L45 66 L71 37"/></svg>
-              <div class="b-title" id="successTitle">Confirmado!</div>
-              <div class="b-sub" id="successSub"></div>
+              <div class="b-title" id="successTitle">Pedido registrado!</div>
+              <div class="b-sub" id="successSub" hidden></div>
             </div>
             <div class="card-actions">
               <button type="button" class="wa-btn" id="successWhats" hidden>Abrir WhatsApp do Gal</button>
